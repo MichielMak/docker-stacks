@@ -53,7 +53,7 @@ services:
       - npm
       - default
   romm-db:
-    image: mariadb:13.0.2@sha256:831e1993f97fc7a25ea7ce5d07db61a5bb7fdc5cf28cdedcca4c84db4feb0760
+    image: mariadb:13.1.2@sha256:b7738e01f283ab4d79d96777a587bb8dc2ad057554a11231e7c8d363a5892e6d
     container_name: romm-db
     restart: unless-stopped
     environment:
