@@ -57,7 +57,7 @@ services:
       - traefik.http.middlewares.grimmory-guest-auth.headers.customrequestheaders.Remote-Email=guest@${DOMAIN}
       - traefik.http.middlewares.grimmory-guest-auth.headers.customrequestheaders.Remote-Groups=
   grimmorymariadb:
-    image: mariadb:12.3.3@sha256:805c8e104bd563d5bfa24fadd3f31cd419ea859cb5277f32b5dbf2db714f9ed1
+    image: mariadb:12.3.4@sha256:7a6c5d2070f93bb2b233ca818e46dc5ae2f25dd655f794e5216e36dba2d114a3
     container_name: grimmorymariadb
     environment:
       - TZ=Europe/Amsterdam
