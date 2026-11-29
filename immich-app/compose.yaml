@@ -9,7 +9,7 @@
 services:
   immich-server:
     container_name: immich_server
-    image: docker.io/altran1502/immich-server:v3.4.0@sha256:7b7b575029168bfb9eb901d868ce7dbfda0d7818e78aaace29b7b8a08cd4e7d5
+    image: docker.io/altran1502/immich-server:v3.4.1@sha256:7c489add298fc2f92cda4c777de6462aa206877e04087b815f62c7664af0b53b
     environment:
       - TZ=Europe/Amsterdam
       - UPLOAD_LOCATION=${UPLOAD_LOCATION}
