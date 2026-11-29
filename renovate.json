@@ -224,8 +224,8 @@
         "**/immich-app/docker-compose.yml"
       ],
       "matchPackageNames": [
-        "/^(?:docker\\.io\\/)?altran1502\\/immich-server/",
-        "/^(?:docker\\.io\\/)?altran1502\\/immich-machine-learning/"
+        "/^ghcr\\.io\\/immich-app\\/immich-server/",
+        "/^ghcr\\.io\\/immich-app\\/immich-machine-learning/"
       ],
       "groupName": "immich-apps",
       "groupSlug": "immich-apps",
@@ -252,8 +252,8 @@
       ],
       "matchPackageNames": [
         "!/^ghcr\\.io\\/immich-app\\/postgres/",
-        "!/^(?:docker\\.io\\/)?altran1502\\/immich-server/",
-        "!/^(?:docker\\.io\\/)?altran1502\\/immich-machine-learning/"
+        "!/^ghcr\\.io\\/immich-app\\/immich-server/",
+        "!/^ghcr\\.io\\/immich-app\\/immich-machine-learning/"
       ]
     },
     {
