@@ -100,7 +100,7 @@ services:
       - victoriametrics-internal
 
   victoriametrics-dockerproxy:
-    image: linuxserver/socket-proxy:3.4.9@sha256:b345bc46664acbabec2086875fa3b2d8cb248a06786dd55806f597055b27b201
+    image: linuxserver/socket-proxy:3.4.9@sha256:0d164a964d46a6981b97fd82809175f7348720f43db7b54856aebbfbfb3c35f2
     container_name: victoriametrics-dockerproxy
     # cAdvisor reads the container list, container details and docker info.
     environment:
