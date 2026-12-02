@@ -16,6 +16,9 @@ services:
       - NPM_CONFIG_PREFIX=/home/node/.npm-global
       - OPENCHAMBER_HOST=0.0.0.0
       - OPENCHAMBER_UI_PASSWORD=${OPENCHAMBER_UI_PASSWORD}
+      # Long-lived Claude Code token from `claude setup-token`, same as the paseo stack. The OAuth login in
+      # ~/.claude/.credentials.json rotates its refresh token, and concurrent refreshes revoke it (forced re-login)
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN}
       # Versions are pinned below and bumped by Renovate
       - OPENCODE_DISABLE_AUTOUPDATE=1
       # renovate: datasource=npm depName=@openchamber/web
