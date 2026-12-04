@@ -8,7 +8,7 @@ services:
       - LANG=C.UTF-8
       - HOME=/home/node
       # In the repos listed in repos.gitconfig, git and gh act as the michiel-claude[bot] GitHub App; everywhere else
-      # they use the user's own identity (~/.gitconfig, gh auth login). See ../paseo/claude-github-app/README.md.
+      # they use the user's own identity (~/.gitconfig, gh auth login). See claude-github-app/README.md.
       # The App key and app.env are in ~/.config/claude-github-app/ in the home volume
       - PATH=/opt/claude-github-app/bin:/home/node/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       # repos.gitconfig is included from ~/.gitconfig by the command below, not through GIT_CONFIG_* variables:
@@ -16,7 +16,7 @@ services:
       - NPM_CONFIG_PREFIX=/home/node/.npm-global
       - OPENCHAMBER_HOST=0.0.0.0
       - OPENCHAMBER_UI_PASSWORD=${OPENCHAMBER_UI_PASSWORD}
-      # Long-lived Claude Code token from `claude setup-token`, same as the paseo stack. The OAuth login in
+      # Long-lived Claude Code token from `claude setup-token`. The OAuth login in
       # ~/.claude/.credentials.json rotates its refresh token, and concurrent refreshes revoke it (forced re-login)
       - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN}
       # Versions are pinned below and bumped by Renovate
@@ -27,7 +27,7 @@ services:
       # renovate: datasource=npm depName=@opencode/cli
       - OPENCODE_VERSION=2.4.4
       - DX_API_TOKEN=${DX_API_TOKEN}
-      # CLI tools for agents, the same set as the paseo stack, installed into ~/.npm-global/bin by the command below
+      # CLI tools for agents, installed into ~/.npm-global/bin by the command below
       # renovate: datasource=npm depName=@get-dx/cli
       - DX_VERSION=0.14.0
       # renovate: datasource=github-releases depName=cli/cli
@@ -120,7 +120,7 @@ services:
       start_period: 5m
     volumes:
       - ${DOCKER_DATA_DIR}/openchamber/home:/home/node
-      - ../paseo/claude-github-app:/opt/claude-github-app:ro
+      - ./claude-github-app:/opt/claude-github-app:ro
     labels:
       - homepage.group=Infra
       - homepage.name=OpenChamber

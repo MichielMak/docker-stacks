@@ -34,17 +34,6 @@ resource "cloudflare_ruleset" "custom" {
 
   rules = [
     {
-      ref         = "3b947c2808524caebe2c5f2fda1cbb43"
-      description = "Allow GitHub webhooks to Hub"
-      expression  = "(http.host eq \"hub.${var.domain}\" and http.request.uri.path eq \"/webhook\" and http.request.method eq \"POST\" and ip.src in {${local.github_hook_ips}})"
-      action      = "skip"
-      action_parameters = {
-        ruleset = "current"
-        phases  = ["http_ratelimit", "http_request_firewall_managed"]
-      }
-      logging = { enabled = true }
-    },
-    {
       ref         = "b9bdc8b6db514bb2a0573b2c822d3db8"
       description = "Allow github"
       expression  = "(http.host eq \"komodo-webhook.${var.domain}\" and ip.src in {${local.github_hook_ips}})"
