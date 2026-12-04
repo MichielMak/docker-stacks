@@ -59,14 +59,6 @@
       "addLabels": ["stack:arl-sentinel"]
     },
     {
-      "description": "Group yt-cookie-sentinel pip deps with its Docker stack (Playwright over CDP, as above)",
-      "matchManagers": ["pip_requirements"],
-      "matchFileNames": ["yt-cookie-sentinel/app/requirements*.txt"],
-      "groupName": "stack: yt-cookie-sentinel",
-      "groupSlug": "stack-yt-cookie-sentinel",
-      "addLabels": ["stack:yt-cookie-sentinel"]
-    },
-    {
       "description": "Docker: allow only stable SemVer or CalVer",
       "matchDatasources": [
         "docker"
