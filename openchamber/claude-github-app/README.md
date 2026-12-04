@@ -1,8 +1,8 @@
 # claude-github-app
 
-Lets Claude Code sessions in the Paseo container, and agents in the OpenChamber container (only in
-the App's repos), commit, push and open PRs as the GitHub App `michiel-claude[bot]` instead of as the user.
-Mounted read-only at `/opt/claude-github-app` in both.
+Lets agents in the OpenChamber container commit, push and open PRs as the GitHub App
+`michiel-claude[bot]` instead of as the user, but only in the App's repos.
+Mounted read-only at `/opt/claude-github-app`.
 
 | File | Purpose |
 |------|---------|
@@ -16,25 +16,9 @@ Mounted read-only at `/opt/claude-github-app` in both.
 
 ## Not in the repo (home volume, `~/.config/claude-github-app/`)
 
-Each container reads these from its own home (`$HOME`), so copy them into both home volumes.
-
 - `private-key.pem` — App private key, mode 600
 - `app.env` — `APP_ID=` and `INSTALLATION_ID=`
 - `.token` — token cache
-
-## Enabling it for Claude only
-
-`~/.claude/settings.json`:
-
-```json
-"env": {
-  "GIT_CONFIG_GLOBAL": "/opt/claude-github-app/gitconfig",
-  "PATH": "/opt/claude-github-app/bin:/home/paseo/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-}
-```
-
-Keep that `PATH` in sync with `PATH` in `../compose.yaml`. Other tools in the container
-(Paseo itself, Copilot, your own shell) keep using the user's credentials.
 
 ## OpenChamber
 
@@ -52,8 +36,7 @@ Here the bot is limited to the App's repos; other repos use your own identity.
 - In every other repo, and outside a repo, git and gh use your own setup in the home volume:
   `~/.gitconfig` with your name, email and `helper = !gh auth git-credential`, and `gh auth login`.
 - `bin/git` and `bin/gh` check `claude-github-app.enabled`, which only `gitconfig` sets. So
-  `git push` is a plain push and `gh` uses your login outside the App's repos. In Paseo, `gitconfig`
-  is the global config, so the marker is always set there.
+  `git push` is a plain push and `gh` uses your login outside the App's repos.
 
 ## Verified commits
 
@@ -62,7 +45,7 @@ badge. The App has no signing key, but GitHub signs commits that an App creates 
 the API with its installation token. `git-push-verified` uses that: it recreates the
 local commits on GitHub, then points the local branch at the new commits.
 
-Because `bin/git` is first in `PATH`, Claude's normal `git push`, `git push -u origin <branch>`
+Because `bin/git` is first in `PATH`, an agent's normal `git push`, `git push -u origin <branch>`
 and `git push --force-with-lease` go through it. You can also run it directly as
 `git push-verified` (or `git-push-verified`):
 

@@ -21,7 +21,6 @@ locals {
   # Webhook endpoints: only the given path is reachable from the internet.
   webhook_routes = {
     komodo-webhook = { path = "^/listener/.*$", service = "http://core:30160" }
-    hub            = { path = "^/webhook$", service = local.traefik_tunnel }
   }
 }
 

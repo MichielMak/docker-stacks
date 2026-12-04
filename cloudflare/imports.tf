@@ -12,7 +12,6 @@ import {
     auth           = "fe03a236d6a00b1373f7f1de526eedf5"
     books          = "69dacffd1134e1f73309860900056661"
     deemix         = "9c359755c1abc4abfb26d1282cb1450a"
-    hub            = "a2cd5a2d178f8bcdec25db3af253f3f2"
     komodo-webhook = "7beb082acb8f88f6166431d890dc327b"
     mealie         = "9bc7d17fd732f379a00386683ffbb618"
     overseerr      = "6d4cf41aee02c7967fc67db63601f048"

@@ -127,7 +127,7 @@ services:
       # (SERVER_MODE=development), they are limited to LAN clients. Traffic from
       # the Cloudflare tunnel, tsbridge and other containers reaches Traefik as
       # the npm network gateway (172.16.2.1), so it is blocked here. Containers
-      # on the npm network (e.g. paseo) should use http://mcpjungle:8080/mcp
+      # on the npm network (e.g. openchamber) should use http://mcpjungle:8080/mcp
       # directly instead.
       - traefik.http.routers.mcpjungle-api.rule=Host(`mcpjungle.${DOMAIN}`) && (PathPrefix(`/mcp`) || PathPrefix(`/sse`) || PathPrefix(`/message`) || PathPrefix(`/api/v0`) || PathPrefix(`/v0`) || PathPrefix(`/health`) || PathPrefix(`/metadata`))
       - traefik.http.routers.mcpjungle-api.entrypoints=websecure

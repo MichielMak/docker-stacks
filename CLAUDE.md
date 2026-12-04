@@ -160,7 +160,7 @@ To remove a stack, delete it from `stacks.toml`: the sync deletes it in Komodo (
 
 - **Publish a service:** add its name to `public_hosts` in `cloudflare/tunnel.tf`. The tunnel sends `<name>.${DOMAIN}` to `https://traefik:8443` (the `tunnel` entrypoint), and Traefik routes it by its `Host()` label. Also add `tunnel` to the router's entrypoints (`entrypoints=websecure,tunnel`). Put an Access app in front unless the service has its own login.
 - **Put Cloudflare Access in front:** add it to `access_apps` in `cloudflare/access.tf`. Members of the Authentik users group get in; with `guests = true`, so do the addresses in the `ACCESS_GUEST_EMAILS` secret (a JSON list).
-- **Webhook-only exposure:** add it to `webhook_routes` with a path regex, so only that path is public. If it goes through Traefik, add a separate router on the `tunnel` entrypoint with the same path in its rule (see `hub-webhook` in `hub/compose.yaml`).
+- **Webhook-only exposure:** add it to `webhook_routes` with a path regex, so only that path is public. If it goes through Traefik, add a separate router on the `tunnel` entrypoint with the same path in its rule.
 - **Request header transform rules** live in `cloudflare/transform.tf`. They strip visitor-supplied `X-Forwarded-*`/`X-Real-IP` headers, so the forwarded headers Traefik trusts on its `tunnel` entrypoint only come from Cloudflare.
 - **WAF custom rules** live in `cloudflare/waf.tf`. The GitHub webhook allow rules read GitHub's hook IP ranges from `api.github.com/meta` on every plan.
 - `.github/workflows/cloudflare.yml` plans on pull requests and applies on merge to `main`, and daily at 05:23 UTC so new GitHub ranges go live. Like the Authentik workflow, it runs on every PR and reports `Cloudflare OpenTofu`. State lives in the R2 bucket `tofu-state`.
@@ -181,9 +181,9 @@ To remove a stack, delete it from `stacks.toml`: the sync deletes it in Komodo (
 - Credentials are the GitHub repository secrets `AUTHENTIK_TOKEN` (an API token for a service account) and the shared `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`.
 - Keep the `goauthentik/authentik` provider version close to the server version in `authentik/compose.yaml`. Renovate doesn't automerge it.
 
-## Pushing from agent sessions (Paseo, OpenChamber)
+## Pushing from agent sessions (OpenChamber)
 
-Claude sessions in Paseo, and agent sessions in OpenChamber in the App's repos (`paseo/claude-github-app/repos.gitconfig`), commit and push as the GitHub App `michiel-claude[bot]` (see `paseo/claude-github-app/README.md`). There, `git push` goes through `git-push-verified`, which recreates the commits through the GitHub API so they show as Verified. Their hashes change: the local branch is moved to the new commits. To make existing unsigned commits on a branch Verified, run `git push-verified --resign`. Tags, `--delete` and other refspecs still use a plain, unsigned push.
+Agent sessions in OpenChamber, in the App's repos (`openchamber/claude-github-app/repos.gitconfig`), commit and push as the GitHub App `michiel-claude[bot]` (see `openchamber/claude-github-app/README.md`). There, `git push` goes through `git-push-verified`, which recreates the commits through the GitHub API so they show as Verified. Their hashes change: the local branch is moved to the new commits. To make existing unsigned commits on a branch Verified, run `git push-verified --resign`. Tags, `--delete` and other refspecs still use a plain, unsigned push.
 
 ## Key Services Reference
 
@@ -196,7 +196,6 @@ Claude sessions in Paseo, and agent sessions in OpenChamber in the App's repos (
 | Homepage | `homepage/` | Service dashboard |
 | Renovate | `renovate.json`, runner in `MichielMak/renovate-config` | Automated image updates (GitHub Actions) |
 | Cloudflare | `cloudflare/` | Tunnel routes, DNS, Access (OpenTofu) |
-| Paseo Hub | `hub/` | Runs Paseo agents from GitHub events and schedules (triggers in `.paseo/triggers/`) |
 | Plex | `plex/` | Media server |
 | Nextcloud | `nextcloud/` | File storage |
 | Immich | `immich-app/` | Photo management |
