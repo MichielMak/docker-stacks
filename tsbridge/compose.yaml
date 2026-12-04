@@ -1,7 +1,7 @@
 services:
   tsbridge:
     container_name: tsbridge
-    image: ghcr.io/jtdowney/tsbridge:v0.15.1@sha256:b4a4ceb3fb84be43890ba0cbd51c808f2ddf5a81790b30bcced4a5741ea92121
+    image: ghcr.io/jtdowney/tsbridge:v0.15.2@sha256:7475e5942781969d168b24943a7160db1fce5e5cdfeb2077c767efc41989d64d
     command: ["--provider", "docker"]
     volumes:
       - tsbridge-state:/var/lib/tsbridge
