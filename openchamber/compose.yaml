@@ -62,6 +62,9 @@ services:
       - KOMODO_CLI_HOST=https://komodo.${DOMAIN}
       - KOMODO_CLI_KEY=${KOMODO_CLI_KEY}
       - KOMODO_CLI_SECRET=${KOMODO_CLI_SECRET}
+      # Used by the weekly homelab check (an OpenChamber scheduled task) to send its summary
+      - GOTIFY_URL=http://gotify
+      - GOTIFY_HEALTH_TOKEN=${GOTIFY_HEALTH_TOKEN}
     # Upstream publishes no image (their compose builds from source), so OpenChamber, OpenCode and the CLI tools
     # are installed into the persisted home on first start and whenever a version changes
     entrypoint:
