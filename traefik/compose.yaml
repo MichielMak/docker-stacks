@@ -85,6 +85,9 @@ services:
       - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
       - --certificatesresolvers.letsencrypt.acme.dnschallenge=true
       - --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare
+      # Look up the zone through public DNS. Pi-hole answers every ${DOMAIN} query locally
+      # (local=/${DOMAIN}/), so it returns no SOA, lego picks "nl." as the zone and renewal fails.
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
 
       # Gebruik één wildcard cert voor ${DOMAIN} en *.${DOMAIN}
       - --entrypoints.websecure.http.tls=true
