@@ -1,18 +1,24 @@
+# Keeps the Deezer ARL valid across deemix, spotizerr and Music Assistant.
+# Code and image: https://github.com/MichielMak/arl-sentinel (Docker Hardened Image, no shell).
+# One-off auto-login test: docker compose run --rm arl-sentinel auto_login.py
+x-hardening: &hardening
+  # Owner of the deemix and spotizerr configs; /data and /inbox must be writable by it too.
+  user: "568:568"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp
+
 services:
   arl-sentinel:
-    image: python:3.15-slim@sha256:ea4f1f290e071bf7d28199cfb3e09f5dbad31b50e9c32fd58f2f2d7be915f3ae
+    image: ghcr.io/michielmak/arl-sentinel:0.1.0@sha256:5439eddc3eb4271a359e25f45bb72267b447a4d5f0e544e324e102cdd9553ac9
     container_name: arl-sentinel
-    working_dir: /app
-    # Playwright's bundled Node (1.65+) needs libatomic1, which the slim image lacks.
-    # Installed once per container; a restart keeps it.
-    command: >-
-      sh -c "(ldconfig -p | grep -q libatomic.so.1 ||
-      (apt-get update -qq && apt-get install -y -qq --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/*))
-      && pip install --no-cache-dir -r requirements.txt && python sentinel.py"
+    <<: *hardening
     environment:
       - TZ=Europe/Amsterdam
-      # Without this, print() output is buffered and never shows in the logs.
-      - PYTHONUNBUFFERED=1
+      # Playwright's driver writes to $HOME; the uid has no home in the image.
+      - HOME=/tmp
       - CHECK_INTERVAL_SECONDS=21600
       - GOTIFY_URL=http://gotify
       - GOTIFY_TOKEN=${ARL_SENTINEL_GOTIFY_TOKEN}
@@ -25,8 +31,6 @@ services:
       - MUSICASSISTANT_URL=http://musicassistant:8095
       - MUSICASSISTANT_TOKEN=${MUSICASSISTANT_TOKEN}
     volumes:
-      # Code comes from this repo, so changes deploy with the stack.
-      - ./app:/app:ro
       - ${DOCKER_DATA_DIR}/arl-sentinel/data:/data
       - ${DOCKER_DATA_DIR}/arl-sentinel/inbox:/inbox
       - ${DOCKER_DATA_DIR}/deemix/config:/targets/deemix
@@ -39,16 +43,14 @@ services:
       - arl-internal
 
   arl-web:
-    image: python:3.15-slim@sha256:ea4f1f290e071bf7d28199cfb3e09f5dbad31b50e9c32fd58f2f2d7be915f3ae
+    image: ghcr.io/michielmak/arl-sentinel:0.1.0@sha256:5439eddc3eb4271a359e25f45bb72267b447a4d5f0e544e324e102cdd9553ac9
     container_name: arl-web
-    working_dir: /app
-    # Only needs requests; its own file so Renovate can bump the pin.
-    command: sh -c "pip install --no-cache-dir -r requirements-web.txt && python webapp.py"
+    <<: *hardening
+    command: ["webapp.py"]
     environment:
       - TZ=Europe/Amsterdam
       - WEB_PORT=8080
     volumes:
-      - ./app:/app:ro
       - ${DOCKER_DATA_DIR}/arl-sentinel/data:/data:ro
     restart: unless-stopped
     depends_on:
