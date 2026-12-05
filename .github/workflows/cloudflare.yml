@@ -103,6 +103,33 @@ jobs:
       - name: Plan
         run: tofu plan -lock-timeout=5m -out=tfplan
 
+      # Shows the plan on the run's summary page, so a PR's changes can be read without opening the log.
+      # Sensitive values stay redacted, as in the log. The summary is public, like the log.
+      - name: Plan summary
+        env:
+          TITLE: Cloudflare OpenTofu
+        run: |
+          plan="$(tofu show -no-color tfplan)"
+          headline="$(grep -m1 -E '^(Plan:|No changes\.|Changes to Outputs:)' <<<"$plan" || true)"
+          limit=900000 # GitHub caps a step summary at 1 MiB
+          {
+            echo "### $TITLE plan"
+            echo
+            echo "**${headline:-See the full plan below.}**"
+            echo
+            echo "<details><summary>Full plan</summary>"
+            echo
+            echo '````'
+            head -c "$limit" <<<"$plan"
+            echo
+            echo '````'
+            if [ "${#plan}" -gt "$limit" ]; then
+              echo
+              echo "_Truncated: see the Plan step log for the rest._"
+            fi
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Apply
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: tofu apply -lock-timeout=5m tfplan
