@@ -192,6 +192,79 @@ services:
     networks:
       - npm
 
+  # Log database + built-in log search UI (vmui under /select/vmui).
+  victorialogs:
+    image: victoriametrics/victoria-logs:v1.55.0@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1
+    container_name: victorialogs
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    command:
+      - --storageDataPath=/storage
+      - --httpListenAddr=:9428
+      - --retentionPeriod=30d
+    volumes:
+      - ${DOCKER_DATA_DIR}/victoriametrics/victorialogs:/storage
+    labels:
+      - homepage.group=Infra
+      - homepage.name=VictoriaLogs
+      - homepage.icon=victoriametrics.png
+      - homepage.href=https://vlogs.${DOMAIN}/select/vmui/
+      - homepage.description=Log search
+      - traefik.enable=true
+      - traefik.docker.network=npm
+      - traefik.http.routers.vlogs.rule=Host(`vlogs.${DOMAIN}`)
+      - traefik.http.routers.vlogs.entrypoints=websecure
+      - traefik.http.routers.vlogs.tls=true
+      - traefik.http.routers.vlogs.middlewares=authentik-forwardauth@docker,sec-headers@docker
+      - traefik.http.services.vlogs.loadbalancer.server.port=9428
+    networks:
+      - npm
+      - victoriametrics-internal
+
+  # Ships container logs (see vector.yaml for which containers) to VictoriaLogs.
+  vector:
+    image: timberio/vector:0.63.0-distroless-libc@sha256:5f46b23416108245581f8b87550ca1c1b23be78fb7dac9c4f51207ad03afc904
+    container_name: vector
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    depends_on:
+      - victorialogs
+      - victoriametrics-dockerproxy
+    command:
+      - --config=/etc/vector/vector.yaml
+    volumes:
+      - ./vector.yaml:/etc/vector/vector.yaml:ro
+      # Checkpoints, so a restart doesn't re-send or skip logs.
+      - ${DOCKER_DATA_DIR}/victoriametrics/vector:/var/lib/vector
+    networks:
+      - victoriametrics-internal
+
+  # Second vmalert for LogsQL rules (./rules-logs), with VictoriaLogs as its datasource.
+  # vmalert takes only one datasource, so the VictoriaLogs docs recommend a separate instance.
+  vmalert-logs:
+    image: victoriametrics/vmalert:v1.157.0@sha256:c550cfc345a1f3e130a3c78b3f5a910122448c66b3008d9a29eaa0559e9a23dd
+    container_name: vmalert-logs
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    depends_on:
+      - victorialogs
+      - alertmanager
+    command:
+      - --datasource.url=http://victorialogs:9428/
+      - --rule.defaultRuleType=vlogs
+      # No intentional query delay in VictoriaLogs; a few seconds covers ingestion.
+      - --rule.evalDelay=10s
+      - --remoteRead.url=http://victoriametrics:8428/
+      - --remoteWrite.url=http://vmagent:8429/
+      - --notifier.url=http://alertmanager:9093/
+      - --rule=/etc/alerts/*.yml
+      - --configCheckInterval=1m
+      - --external.url=https://vlogs.${DOMAIN}/select/vmui/
+    volumes:
+      - ./rules-logs:/etc/alerts:ro
+    networks:
+      - npm
+
 networks:
   npm:
     external: true
