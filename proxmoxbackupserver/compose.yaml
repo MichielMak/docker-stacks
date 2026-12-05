@@ -1,7 +1,7 @@
 services:
   pbs:
     container_name: pbs
-    image: ghcr.io/marcinmajsc/pve-backup-server-dockerfiles:v4.2.14-1@sha256:728b6d65b71d5c1ff1321441fd497d894b3e790e02a8ee133bc8b086ed755631
+    image: ghcr.io/marcinmajsc/pve-backup-server-dockerfiles:v4.2.15-1@sha256:51e18a9cfac299889729e38cd9c8c14fc45585ba49a63111403921a1cd10d60f
     #ports:
     #  - 8007:8007
     mem_limit: 2G
