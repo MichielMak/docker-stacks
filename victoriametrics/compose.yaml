@@ -28,7 +28,7 @@ services:
     networks:
       - npm
 
-  # Scrapes targets from prometheus.yml, remote-writes into victoriametrics.
+  # Scrapes targets from scrape/prometheus.yml, remote-writes into victoriametrics.
   vmagent:
     image: victoriametrics/vmagent:v1.157.0@sha256:cd0b125ac86821cbd6a020fc048908b2fc138d2ac121485c621a40ee63c93070
     container_name: vmagent
@@ -44,7 +44,9 @@ services:
       - --remoteWrite.tmpDataPath=/vmagentdata
     volumes:
       - ${DOCKER_DATA_DIR}/victoriametrics/vmagent:/vmagentdata
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # A directory, not the file: a git pull replaces the file, and a single-file bind mount
+      # keeps pointing at the old one, so configCheckInterval would never see changes.
+      - ./scrape:/etc/prometheus:ro
     labels:
       - traefik.enable=true
       - traefik.docker.network=npm
@@ -229,7 +231,7 @@ services:
     user: "${PUID}:${PGID}"
     depends_on:
       - victorialogs
-      - victoriametrics-dockerproxy
+      - vector-dockerproxy
     command:
       - --config=/etc/vector/vector.yaml
     volumes:
@@ -238,6 +240,25 @@ services:
       - ${DOCKER_DATA_DIR}/victoriametrics/vector:/var/lib/vector
     networks:
       - victoriametrics-internal
+      - vector-internal
+
+  # Separate from victoriametrics-dockerproxy: only Vector may read container logs (they can hold secrets).
+  vector-dockerproxy:
+    image: linuxserver/socket-proxy:3.4.9@sha256:0d164a964d46a6981b97fd82809175f7348720f43db7b54856aebbfbfb3c35f2
+    container_name: vector-dockerproxy
+    environment:
+      - CONTAINERS=1
+      - ALLOW_LOGS=1 # /containers/<id>/logs is denied without it, even with CONTAINERS=1
+      - EVENTS=1
+      - POST=0 # read-only
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    networks:
+      - vector-internal
+    read_only: true
+    tmpfs:
+      - /run
 
   # Second vmalert for LogsQL rules (./rules-logs), with VictoriaLogs as its datasource.
   # vmalert takes only one datasource, so the VictoriaLogs docs recommend a separate instance.
@@ -270,5 +291,9 @@ networks:
     external: true
   # No internet or LAN access; only vmagent can reach the exporters and socket proxy.
   victoriametrics-internal:
+    driver: bridge
+    internal: true
+  # Only vector and its socket proxy.
+  vector-internal:
     driver: bridge
     internal: true

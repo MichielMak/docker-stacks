@@ -5,8 +5,8 @@ data_dir: /var/lib/vector
 sources:
   docker:
     type: docker_logs
-    # Read-only socket proxy (CONTAINERS=1, events and ping are on by default).
-    docker_host: http://victoriametrics-dockerproxy:2375
+    # Read-only socket proxy with ALLOW_LOGS=1 (vector-dockerproxy in compose.yaml).
+    docker_host: http://vector-dockerproxy:2375
     # Name prefix match. Add containers here to ship their logs too.
     include_containers:
       - traefik
