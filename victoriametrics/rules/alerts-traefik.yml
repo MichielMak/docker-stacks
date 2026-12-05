@@ -1,0 +1,50 @@
+# Traefik metrics (job "traefik", scraped from traefik:8082) and the log pipeline behind
+# the LogsQL rules in ../rules-logs.
+groups:
+  - name: traefik
+    rules:
+      - alert: TraefikDown
+        expr: up{job="traefik"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Traefik is down"
+          description: "vmagent can't scrape Traefik for 2 minutes. HTTPS for every service is likely down."
+
+      # Backstop for TraefikAcmeRenewalFailed: Traefik renews 30 days before expiry, so under
+      # 20 days left means renewal has failed for about 10 days.
+      - alert: TraefikCertRenewalStalled
+        expr: (min by (cn) (traefik_tls_certs_not_after) - time()) < 20 * 86400
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "Certificate {{ $labels.cn }} isn't being renewed"
+          description: "{{ $labels.cn }} expires in {{ $value | humanizeDuration }}. Traefik should have renewed it 10 days ago. Check the Traefik logs for ACME errors."
+
+      - alert: TraefikHigh5xxRate
+        expr: |
+          sum by (service) (rate(traefik_service_requests_total{code=~"5.."}[5m])) > 0.05
+          and
+          sum by (service) (rate(traefik_service_requests_total{code=~"5.."}[5m]))
+            / sum by (service) (rate(traefik_service_requests_total[5m])) > 0.25
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} returns many 5xx errors"
+          description: "More than 25% of requests to {{ $labels.service }} got a 5xx response for 10 minutes."
+
+  - name: log-pipeline
+    rules:
+      # Traefik's access log never goes quiet (health checks, API polling), so zero ingestion
+      # means Vector or VictoriaLogs is broken, and the log alerts can't fire.
+      - alert: LogIngestionStopped
+        expr: sum(rate(vl_rows_ingested_total[10m])) == 0 or absent(vl_rows_ingested_total)
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No logs reach VictoriaLogs"
+          description: "VictoriaLogs ingested nothing for 15 minutes. Log-based alerts (Traefik ACME and error alerts) are blind. Check the vector and victorialogs containers."

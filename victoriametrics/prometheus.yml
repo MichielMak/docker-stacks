@@ -32,8 +32,17 @@ scrape_configs:
       - targets:
           - node-exporter:9100
 
-  # Add further homelab targets here, e.g.:
-  # - job_name: traefik
-  #   static_configs:
-  #     - targets:
-  #         - traefik:8082
+  - job_name: traefik
+    static_configs:
+      - targets:
+          - traefik:8082
+
+  - job_name: victorialogs
+    static_configs:
+      - targets:
+          - victorialogs:9428
+
+  - job_name: vmalert-logs
+    static_configs:
+      - targets:
+          - vmalert-logs:8880

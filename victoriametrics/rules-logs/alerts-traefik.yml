@@ -1,0 +1,31 @@
+# LogsQL rules, evaluated by vmalert-logs against VictoriaLogs.
+# vmalert adds `_time:<interval>` to each expr, so every rule looks at the last 5 minutes.
+# Logs come from vector.yaml; Traefik's own log is JSON, so level/error are fields and
+# the message is _msg.
+groups:
+  - name: traefik-logs
+    type: vlogs
+    interval: 5m
+    rules:
+      # Traefik retries a failed renewal about once a day, so this fires once per attempt.
+      - alert: TraefikAcmeRenewalFailed
+        expr: 'container:=traefik level:=error ACME | stats count() as errors | filter errors:>0'
+        labels:
+          severity: critical
+        annotations:
+          summary: "Traefik could not get or renew a TLS certificate"
+          description: >-
+            {{ $value }} ACME error(s) in the last 5 minutes. Without a fix, the certificate expires.
+            {{ $s := query "_time:5m container:=traefik level:=error ACME | stats by (error) count() as n | sort by (n desc) | limit 1" }}{{ if gt (len $s) 0 }}Error: {{ label "error" (index $s 0) }}{{ end }}
+
+      # Any other Traefik error. A client that disconnects mid-request makes ForwardAuth log
+      # "context canceled", which isn't a problem on our side.
+      - alert: TraefikErrorLogged
+        expr: 'container:=traefik level:=error -ACME -error:"context canceled" | stats count() as errors | filter errors:>0'
+        labels:
+          severity: warning
+        annotations:
+          summary: "Traefik logged errors"
+          description: >-
+            {{ $value }} error(s) in the last 5 minutes.
+            {{ $s := query "_time:5m container:=traefik level:=error -ACME -error:\"context canceled\" | stats by (_msg, error) count() as n | sort by (n desc) | limit 1" }}{{ if gt (len $s) 0 }}Most common: {{ label "_msg" (index $s 0) }} {{ label "error" (index $s 0) }}{{ end }}

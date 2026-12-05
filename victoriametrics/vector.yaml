@@ -1,0 +1,53 @@
+# Ships container logs to VictoriaLogs. Vector reloads nothing on its own: a change here
+# needs a redeploy of the victoriametrics stack (or a restart of the vector container).
+data_dir: /var/lib/vector
+
+sources:
+  docker:
+    type: docker_logs
+    # Read-only socket proxy (CONTAINERS=1, events and ping are on by default).
+    docker_host: http://victoriametrics-dockerproxy:2375
+    # Name prefix match. Add containers here to ship their logs too.
+    include_containers:
+      - traefik
+    exclude_containers:
+      - traefik-dockerproxy
+
+transforms:
+  parse:
+    type: remap
+    inputs:
+      - docker
+    source: |
+      .container = del(.container_name)
+      del(.label)
+      del(.container_created_at)
+
+      # Traefik's own log is JSON (--log.format=json): lift level, msg, error, etc. into fields.
+      # Lines that aren't JSON are the access log (Common Log Format).
+      parsed, err = parse_json(.message)
+      if err == null && is_object(parsed) {
+        . = merge(., object!(parsed))
+        if exists(.msg) {
+          .message = del(.msg)
+        }
+        del(.time)
+      } else {
+        .log_type = "access"
+      }
+
+sinks:
+  victorialogs:
+    type: elasticsearch
+    inputs:
+      - parse
+    endpoints:
+      - http://victorialogs:9428/insert/elasticsearch/
+    api_version: v8
+    compression: gzip
+    healthcheck:
+      enabled: false
+    query:
+      _msg_field: message
+      _time_field: timestamp
+      _stream_fields: container,stream

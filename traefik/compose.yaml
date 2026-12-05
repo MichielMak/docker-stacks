@@ -99,8 +99,16 @@ services:
       - --api.dashboard=true
       - --api.insecure=false
 
+      # Prometheus metrics on an internal entrypoint, scraped by vmagent (victoriametrics stack).
+      # Not published on the host and no router uses it.
+      - --entrypoints.metrics.address=:8082
+      - --metrics.prometheus=true
+      - --metrics.prometheus.entryPoint=metrics
+
       # Logging
       - --log.level=INFO
+      # JSON, so Vector can ship level/msg/error as fields to VictoriaLogs for alerting.
+      - --log.format=json
       - --accesslog=true
       - --accesslog.fields.defaultmode=keep
       - --accesslog.fields.names.ClientUsername=drop
