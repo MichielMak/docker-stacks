@@ -51,14 +51,6 @@
       "automerge": false
     },
     {
-      "description": "Group arl-sentinel pip deps with its Docker stack. Playwright only connects to a separate Chrome over CDP, so its version needn't match a browser build",
-      "matchManagers": ["pip_requirements"],
-      "matchFileNames": ["arl-sentinel/app/requirements*.txt"],
-      "groupName": "stack: arl-sentinel",
-      "groupSlug": "stack-arl-sentinel",
-      "addLabels": ["stack:arl-sentinel"]
-    },
-    {
       "description": "Docker: allow only stable SemVer or CalVer",
       "matchDatasources": [
         "docker"

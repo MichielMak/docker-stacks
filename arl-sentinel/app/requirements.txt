@@ -1,2 +1,0 @@
-requests==2.34.2
-playwright==1.65.3
