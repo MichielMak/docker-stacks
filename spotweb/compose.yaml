@@ -1,6 +1,6 @@
 services:
   spotweb:
-    image: jgeusebroek/spotweb:20261128@sha256:f753d88b4b36b3105c8f368985d49cbd1c7fd37789f55072ebe26156e66a474b
+    image: jgeusebroek/spotweb:20261205@sha256:c552f4540f9e3a264eb3108050fc7851806a6b42767f54e1f89b27925e9dd2cf
     container_name: spotweb
     restart: unless-stopped
     environment:
