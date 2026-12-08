@@ -38,7 +38,7 @@ services:
     # Docker Hardened Image. Komodo logs in to dhi.io first (registry_provider in stacks.toml).
     # Runs as UID 65532, so ${DOCKER_DATA_DIR}/traefik/letsencrypt must be owned by 65532.
     # Renovate pins the digest.
-    image: dhi.io/traefik:3.8.0@sha256:bd1de390a36fc00022162d66aea73f535bf1dbefc20160dd05c7a414eec371d8
+    image: dhi.io/traefik:3.8.1@sha256:57706f9541468b2ee555c438a9e10ff227b76ce951ab150e7b594d82b383f4b0
     container_name: traefik
     restart: unless-stopped
     depends_on:
