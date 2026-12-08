@@ -64,6 +64,7 @@ services:
       - MYSQL_DATABASE=romm
       - MYSQL_USER=romm-user
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MARIADB_AUTO_UPGRADE=1
     volumes:
       - ${DOCKER_DATA_DIR}/rommdb/data:/var/lib/mysql
     networks:
