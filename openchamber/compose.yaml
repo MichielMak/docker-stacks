@@ -25,7 +25,7 @@ services:
       - OPENCHAMBER_VERSION=2.9.1
       # OpenChamber needs OpenCode 2.x: OpenCode majors wait for approval (renovate.json)
       # renovate: datasource=npm depName=@opencode/cli
-      - OPENCODE_VERSION=2.5.0
+      - OPENCODE_VERSION=2.5.1
       - DX_API_TOKEN=${DX_API_TOKEN}
       # CLI tools for agents, installed into ~/.npm-global/bin by the command below
       # renovate: datasource=npm depName=@get-dx/cli
