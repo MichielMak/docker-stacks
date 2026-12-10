@@ -34,7 +34,7 @@ services:
       - GH_VERSION=v2.106.1
       # Docker CLI + compose plugin only (no daemon), used to validate compose files
       # renovate: datasource=github-tags depName=docker/cli
-      - DOCKER_CLI_VERSION=v29.10.1
+      - DOCKER_CLI_VERSION=v29.10.2
       # renovate: datasource=github-releases depName=docker/compose
       - DOCKER_COMPOSE_VERSION=v5.8.1
       # renovate: datasource=github-releases depName=DataDog/pup
