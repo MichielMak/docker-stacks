@@ -58,7 +58,7 @@ services:
       # Komodo CLI (km). The API key and secret belong to a Komodo service user with limited permissions,
       # and come from secrets.sops.env. Every agent in the container can read them, whatever its project
       # renovate: datasource=github-releases depName=moghtech/komodo
-      - KOMODO_CLI_VERSION=v2.3.4
+      - KOMODO_CLI_VERSION=v2.4.0
       - KOMODO_CLI_HOST=https://komodo.${DOMAIN}
       - KOMODO_CLI_KEY=${KOMODO_CLI_KEY}
       - KOMODO_CLI_SECRET=${KOMODO_CLI_SECRET}
