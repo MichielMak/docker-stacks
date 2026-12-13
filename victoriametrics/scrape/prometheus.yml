@@ -46,3 +46,11 @@ scrape_configs:
     static_configs:
       - targets:
           - vmalert-logs:8880
+
+  # Each scrape reads the Komodo API, so not more often than every minute.
+  - job_name: komodo
+    scrape_interval: 1m
+    scrape_timeout: 50s
+    static_configs:
+      - targets:
+          - komodo-exporter:9821

@@ -1,0 +1,95 @@
+# Komodo alerts, from komodo-exporter (job "komodo"). The exporter reads each resource's state
+# from the Komodo API. A failed procedure, sync or repo keeps its state until its next
+# successful run, so these alerts resolve on the next good run.
+groups:
+  - name: komodo
+    rules:
+      - alert: KomodoApiDown
+        expr: up{job="komodo"} == 0 or komodo_up{job="komodo"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Komodo API can't be read"
+          description: >
+            komodo-exporter can't read the Komodo API (or isn't running) for 5 minutes, so the
+            other Komodo alerts can't fire. Check komodo-core, and the exporter's logs for the
+            failing request and HTTP status (401: the API key in victoriametrics/secrets.sops.env).
+
+      - alert: KomodoProcedureFailed
+        expr: komodo_procedure_state{job="komodo", state="failed"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Komodo procedure {{ $labels.name }} failed"
+          description: >
+            The last run of procedure {{ $labels.name }} failed. For Gitops this means stacks
+            aren't deployed from git. Open the procedure in Komodo and read the failed stage's Update.
+
+      - alert: KomodoProcedureScheduleError
+        expr: komodo_procedure_schedule_error{job="komodo"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Komodo procedure {{ $labels.name }} has an invalid schedule"
+          description: >
+            Komodo can't parse the schedule of procedure {{ $labels.name }}, so it doesn't run on
+            its own. Fix it in komodo/resources/procedures.toml.
+
+      - alert: KomodoActionFailed
+        expr: komodo_action_state{job="komodo", state="failed"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Komodo action {{ $labels.name }} failed"
+          description: "The last run of action {{ $labels.name }} failed. See its Update in Komodo."
+
+      - alert: KomodoSyncFailed
+        expr: komodo_sync_state{job="komodo", state="failed"} == 1
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Komodo resource sync {{ $labels.name }} failed"
+          description: >
+            Resource sync {{ $labels.name }} is failed for 15 minutes: it can't read or apply
+            komodo/resources. The state can also stay failed after the cause is gone, until the
+            sync's pending changes are refreshed (Refresh on the sync's page in Komodo).
+
+      - alert: KomodoRepoFailed
+        expr: komodo_repo_state{job="komodo", state="failed"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Komodo repo {{ $labels.name }} failed to pull"
+          description: >
+            The last clone or pull of repo {{ $labels.name }} failed, so the stacks run
+            from an old checkout. See the repo's last Update in Komodo.
+
+      # Komodo's own view of each stack, next to the per-container cAdvisor alerts.
+      # Not stopped or paused: those are usually on purpose.
+      - alert: KomodoStackUnhealthy
+        expr: komodo_stack_state{job="komodo", state=~"unhealthy|down|dead|restarting|unknown"} == 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Komodo stack {{ $labels.name }} is {{ $labels.state }}"
+          description: >
+            Komodo has shown stack {{ $labels.name }} as {{ $labels.state }} for 10 minutes.
+            unhealthy: a container fails its healthcheck. down: no containers run.
+
+      - alert: KomodoServerUnreachable
+        expr: komodo_server_state{job="komodo", state="notok"} == 1
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Komodo can't reach server {{ $labels.name }}"
+          description: >
+            Komodo Core can't reach the Periphery of server {{ $labels.name }} for 3 minutes, so
+            nothing deploys there. Check the komodo-periphery container and its logs.

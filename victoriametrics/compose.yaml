@@ -260,6 +260,31 @@ services:
     tmpfs:
       - /run
 
+  # Exposes the state of Komodo procedures, syncs, repos, stacks and servers (komodo-exporter/exporter.py).
+  # Komodo has no metrics endpoint of its own. Alert rules: rules/alerts-komodo.yml.
+  komodo-exporter:
+    image: python:3.15.3-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732
+    container_name: komodo-exporter
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    command: ["python", "-I", "/app/exporter.py"]
+    environment:
+      - KOMODO_URL=http://komodo-core:30160
+      # A key of a Komodo service user with only Read permissions.
+      - KOMODO_API_KEY=${KOMODO_EXPORTER_API_KEY}
+      - KOMODO_API_SECRET=${KOMODO_EXPORTER_API_SECRET}
+    volumes:
+      # A directory, not the file, so a git pull is picked up at the next restart.
+      - ./komodo-exporter:/app:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9821/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    read_only: true
+    networks:
+      - npm
+
   # Second vmalert for LogsQL rules (./rules-logs), with VictoriaLogs as its datasource.
   # vmalert takes only one datasource, so the VictoriaLogs docs recommend a separate instance.
   vmalert-logs:
