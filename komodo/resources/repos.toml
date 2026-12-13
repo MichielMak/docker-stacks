@@ -9,6 +9,8 @@ tags = ["gitops"]
 [repo.config]
 server = "Local"
 builder = "Local"
-git_account = "MichielMak"
+# No git_account: the repo is public. Komodo 2.4 sends the account token on every
+# git request, and GitHub rejects an expired token even for a public repo
+# ("could not read Username for 'https://github.com'"), which breaks Gitops.
 repo = "MichielMak/docker-stacks"
 path = "/mnt/ssd0/docker/stacks/publicstacks"
