@@ -26,7 +26,6 @@ services:
       KOMODO_OIDC_CLIENT_SECRET: ${KOMODO_OIDC_CLIENT_SECRET}
       KOMODO_OIDC_ENABLED: true
       KOMODO_OIDC_PROVIDER: https://auth.${DOMAIN}/application/o/komodo/
-      KOMODO_PASSKEY: ${KOMODO_PASSKEY}
       KOMODO_PORT: '30160'
       KOMODO_SYNC_DIRECTORY: /syncs
       KOMODO_WEBHOOK_SECRET: ${KOMODO_WEBHOOK_SECRET}
@@ -83,7 +82,6 @@ services:
     group_add:
       - "999"  # docker group
     environment:
-      PERIPHERY_PASSKEYS: ${KOMODO_PASSKEY}
       PERIPHERY_PORT: '8120'
       PERIPHERY_ROOT_DIRECTORY: ${DOCKER_DATA_DIR}/komodo/periphery
       PERIPHERY_SSL_ENABLED: true
