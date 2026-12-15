@@ -51,7 +51,7 @@ services:
     networks:
       - npm
   sabnzbd:
-    image: 11notes/sabnzbd:5.1.3@sha256:cff8d03513601baea8412536bc084626c25aadbe45106b45767de0c52482abd8
+    image: 11notes/sabnzbd:5.2.0@sha256:9637dec5000b4f8bd6795a92c1c9d954a8f12c417d03c1684ce87d37e2746d19
     <<: *lockdown
     container_name: sabnzbd
     user: "568:568"
