@@ -59,7 +59,7 @@ services:
     environment:
       - TZ=Europe/Amsterdam
     volumes:
-      - sabnzbd.etc:/sabnzbd/etc
+      - ${DOCKER_DATA_DIR}/sabnzbd/etc:/sabnzbd/etc
       - ${MEDIA_DIR}/downloads/usenet:/media/downloads/usenet
       - ${PRESTAGE_DIR}:/overig/prestage
 #    ports:
@@ -136,8 +136,6 @@ networks:
   npm:
     external: true
 volumes:
-  sabnzbd.etc:
-    driver: local
   qbittorrent.etc:
     driver: local
   qbittorrent.var:
