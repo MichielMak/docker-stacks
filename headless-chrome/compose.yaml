@@ -5,7 +5,7 @@ services:
     container_name: headless-chrome
     # Stable channel: version tags mix stable/beta/dev builds, so track `stable` and let Renovate bump the digest.
     # Pinned digest = 158.0.8127.18.
-    image: chromedp/headless-shell:stable@sha256:d37e2e4618c3c2616e71c17a22df2689c5c22ce526972fb759b60d009251832b
+    image: chromedp/headless-shell:stable@sha256:4e0b5aa7371da0f37d5aec4287254ee074753ad220a25206332a11459ae2e0b0
     restart: unless-stopped
     command:
       - --remote-allow-origins=*
