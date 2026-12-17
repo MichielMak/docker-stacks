@@ -222,23 +222,6 @@ PRESTAGE_DIR=[[PRESTAGE_DIR]]
 """
 
 [[stack]]
-name = "duplicacy"
-tags = ["gitops"]
-
-[stack.config]
-server = "Local"
-linked_repo = "docker-stacks"
-run_directory = "duplicacy"
-environment = """
-PGID=[[PGID]]
-PUID=[[PUID]]
-DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
-MEDIA_DIR=[[MEDIA_DIR]]
-DOCKER_STACKS_DIR=[[DOCKER_STACKS_DIR]]
-DOMAIN=[[DOMAIN]]
-"""
-
-[[stack]]
 name = "esphome"
 tags = ["gitops"]
 
