@@ -152,6 +152,12 @@ The wrapper runs in the stack's run directory inside `komodo-periphery`. Periphe
 
 To remove a stack, delete it from `stacks.toml`: the sync deletes it in Komodo (destroying its containers). Resources without the `gitops` tag, like the `komodo` stack and stacks whose files live only on the host, are never touched.
 
+If the stack had its own ZFS datasets under `ssd0/docker/data/<stack>`, destroy them on both sides after the merge, or the TrueNAS replication task fails with `No incremental base on dataset ... and replication from scratch is not allowed` once a dataset with that name exists again:
+1. On the source: `zfs destroy -r ssd0/docker/data/<stack>`
+2. On the replication target: `zfs destroy -r <target>/<stack>`
+
+Check both paths before running these commands: they delete the data and its snapshots for good. Don't turn on "Replication from scratch" to get around the error: it deletes the target's data without asking.
+
 **Changing the Gitops procedure itself** (in `komodo/resources/procedures.toml`) breaks it until you act by hand. The procedure runs the `docker-stacks` sync, and Komodo won't update a procedure while it's running, so the sync stage fails with `procedure sync loop exited after max iterations` and no stacks deploy. After merging, run Syncs → `docker-stacks` → Execute in the Komodo UI, then check that Gitops runs green.
 
 ## Cloudflare (OpenTofu)
