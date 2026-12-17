@@ -12,7 +12,7 @@ x-hardening: &hardening
 
 services:
   arl-sentinel:
-    image: ghcr.io/michielmak/arl-sentinel:0.1.8@sha256:d71a8dc07499ef1db91eaebef3e77c3a05c653a3c3a2e2c23ec1a7e500c0c552
+    image: ghcr.io/michielmak/arl-sentinel:0.1.9@sha256:3309e7ab63fea8c08c3fa26fdf838aa04e0af88fed5f92eb7ab89ea277d44ba6
     container_name: arl-sentinel
     <<: *hardening
     environment:
@@ -43,7 +43,7 @@ services:
       - arl-internal
 
   arl-web:
-    image: ghcr.io/michielmak/arl-sentinel:0.1.8@sha256:d71a8dc07499ef1db91eaebef3e77c3a05c653a3c3a2e2c23ec1a7e500c0c552
+    image: ghcr.io/michielmak/arl-sentinel:0.1.9@sha256:3309e7ab63fea8c08c3fa26fdf838aa04e0af88fed5f92eb7ab89ea277d44ba6
     container_name: arl-web
     <<: *hardening
     command: ["webapp.py"]
