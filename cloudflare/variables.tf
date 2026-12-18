@@ -3,6 +3,12 @@ variable "domain" {
   default = "makstra.nl"
 }
 
+variable "traefik_lan_ip" {
+  description = "LAN address where Traefik publishes port 443 (the TrueNAS host). Target of the internal wildcard record."
+  type        = string
+  default     = "192.168.178.4"
+}
+
 variable "account_id" {
   type = string
 }
