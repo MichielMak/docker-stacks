@@ -172,7 +172,8 @@ Check both paths before running these commands: they delete the data and its sna
 - `.github/workflows/cloudflare.yml` plans on pull requests and applies on merge to `main`, and daily at 05:23 UTC so new GitHub ranges go live. Like the Authentik workflow, it runs on every PR and reports `Cloudflare OpenTofu`. State lives in the R2 bucket `tofu-state`.
 - Credentials are GitHub repository secrets: `CLOUDFLARE_API_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `ACCESS_GUEST_EMAILS`. Account, zone and tunnel IDs are repository variables (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_TUNNEL_ID`).
 - The repo and its Actions logs are public. Never commit email addresses or other personal data: pass them in through a secret and a `sensitive = true` variable.
-- Only the tunnel CNAMEs are managed. Other DNS records (mail, SPF, DKIM) and the WARP login app are still dashboard-only.
+- **Internal services** resolve through the wildcard `*.${DOMAIN}` A record in `cloudflare/dns.tf`. It points to Traefik on the LAN (`traefik_lan_ip`) and isn't proxied. A new internal stack needs no DNS change. Public hosts have their own tunnel CNAME, which wins over the wildcard.
+- Only the tunnel CNAMEs and the internal wildcard are managed. Other DNS records (mail, SPF, DKIM) and the WARP login app are still dashboard-only.
 - The `cloudflared` container itself stays a remotely-managed tunnel (token in `cloudflared/secrets.sops.env`), deployed by Komodo.
 - Renovate doesn't automerge the provider or OpenTofu: merging applies to the live config.
 
