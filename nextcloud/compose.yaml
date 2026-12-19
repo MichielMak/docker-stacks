@@ -56,7 +56,7 @@ services:
       - default
   eurooffice:
     container_name: eurooffice
-    image: ghcr.io/euro-office/documentserver:v9.3.9@sha256:3ec9b42a7cae7eddea198a458a0ad1bb3aaf660a878b00ebe610030a580ae152
+    image: ghcr.io/euro-office/documentserver:v9.3.10@sha256:cf72abbbd8a1b2ab0516eb5f5a486c826debe763e1b73cf287d332443d03e486
     restart: unless-stopped
     environment:
       - JWT_ENABLED=true
