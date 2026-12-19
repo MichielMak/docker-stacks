@@ -19,7 +19,7 @@ services:
       - webUIPort=8265
       - internalNode=true
       - inContainer=true
-      - ffmpegVersion=6
+      - ffmpegVersion=7
       - nodeName=mofos
     volumes:
       - ${DOCKER_DATA_DIR}/tdarr/server:/app/server
