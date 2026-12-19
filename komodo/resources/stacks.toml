@@ -824,6 +824,19 @@ PGID=[[PGID]]
 """
 
 [[stack]]
+name = "scrutiny"
+tags = ["gitops"]
+
+[stack.config]
+server = "Local"
+linked_repo = "docker-stacks"
+run_directory = "scrutiny"
+environment = """
+DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
 name = "shelfmark"
 tags = ["gitops"]
 
