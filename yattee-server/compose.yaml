@@ -3,7 +3,7 @@
 # First start: open https://yattee.${DOMAIN}/ and finish the setup wizard to create the admin account.
 services:
   yattee-server:
-    image: yattee/yattee-server:1.0.11@sha256:26b35e741dd4f06029735ddd487f9fcb6ab62fa9367565dfd0a6912417c969da
+    image: yattee/yattee-server:1.0.12@sha256:088059e25d7d643e38a01857455780d43e1adb7bdacce67e4d04df8e3547a7ea
     container_name: yattee-server
     restart: unless-stopped
     # Runs as root: the image installs deno (needed by yt-dlp) under /root
