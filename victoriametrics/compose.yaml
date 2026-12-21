@@ -204,6 +204,8 @@ services:
       - --storageDataPath=/storage
       - --httpListenAddr=:9428
       - --retentionPeriod=30d
+      # Serves vmalert-logs' web UI at /select/vmalert/*, which alert "source" links point to.
+      - --vmalert.proxyURL=http://vmalert-logs:8880
     volumes:
       - ${DOCKER_DATA_DIR}/victoriametrics/victorialogs:/storage
     labels:
@@ -305,7 +307,8 @@ services:
       - --notifier.url=http://alertmanager:9093/
       - --rule=/etc/alerts/*.yml
       - --configCheckInterval=1m
-      - --external.url=https://vlogs.${DOMAIN}/select/vmui/
+      # vmalert appends /vmalert/alert?..., so links land on VictoriaLogs' /select/vmalert/ proxy.
+      - --external.url=https://vlogs.${DOMAIN}/select
     volumes:
       - ./rules-logs:/etc/alerts:ro
     networks:
