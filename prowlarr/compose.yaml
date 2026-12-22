@@ -1,6 +1,6 @@
 services:
   prowlarr:
-    image: 11notes/prowlarr:3.1.0@sha256:00f5347fb1c3ee1791c21d772a113918842322fac78df41d1416c528c4fbab87
+    image: 11notes/prowlarr:3.2.1@sha256:fc56ed68b02f6fe0086dd059488a4914fe1231addc9eba20e3010b89f9e3b1b4
     container_name: prowlarr
     read_only: true
     tmpfs:
