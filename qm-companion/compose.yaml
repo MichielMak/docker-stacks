@@ -14,7 +14,7 @@
 
 services:
   qm-socket-proxy:
-    image: ghcr.io/lewlew-glitch/qm-companion-socket-proxy:0.1.12@sha256:b102ac505dce4a23c5d14582ea827f6aadb55909cafd00dd0d8dbccebda0875b
+    image: ghcr.io/lewlew-glitch/qm-companion-socket-proxy:0.1.13@sha256:bd0c4272f8774d1f1ac19beb41a175e98eca0939afb3eb326adeb42e5b4bdd3f
     container_name: qm-socket-proxy
     labels:
       - qm.protected=true
@@ -54,7 +54,7 @@ services:
     restart: unless-stopped
 
   qm-companion:
-    image: ghcr.io/lewlew-glitch/qm-companion:0.1.12@sha256:cb167ae3bacaefca208d0492e1c84c7b573ce9904671c4c3985ecc7e3ef7495b
+    image: ghcr.io/lewlew-glitch/qm-companion:0.1.13@sha256:1a2b9928ef8133b9f31e6eb588503a6e067cc1e82590601c782ccddd46786a56
     container_name: qm-companion
     depends_on:
       qm-socket-proxy:
