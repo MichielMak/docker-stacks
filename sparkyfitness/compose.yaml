@@ -40,8 +40,6 @@ services:
       SPARKY_FITNESS_LOG_LEVEL: ERROR
       SPARKY_FITNESS_SHUTDOWN_TIMEOUT_SECONDS: 15
       SPARKY_FITNESS_SERVER_PORT: 3010
-      # Blocks every new account, also a first Authentik login. Existing accounts keep working.
-      SPARKY_FITNESS_DISABLE_SIGNUP: "true"
       # Traefik, then the frontend's nginx.
       SPARKY_FITNESS_TRUSTED_PROXY_HOPS: 2
       # Authentik OIDC. The provider stays off until SPARKY_FITNESS_OIDC_CLIENT_SECRET has a value.
