@@ -1,0 +1,91 @@
+services:
+  sparkyfitness-db:
+    image: postgres:18.7-alpine@sha256:75dcac3dfb1cd01ca3536910bbc84128759362f8b118bf8c55b38a94f68f3b73
+    container_name: sparkyfitness-db
+    restart: unless-stopped
+    environment:
+      # Only read on first start. Changing them later does not change the existing database.
+      POSTGRES_DB: sparkyfitness_db
+      POSTGRES_USER: sparky
+      POSTGRES_PASSWORD: ${SPARKY_FITNESS_DB_PASSWORD}
+    volumes:
+      - ${DOCKER_DATA_DIR}/sparkyfitness/postgresql:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - default
+
+  sparkyfitness-server:
+    image: codewithcj/sparkyfitness_server:v1.13.2@sha256:4fb4dbf6b10683c838141574bfe01cd64e0793a321a1c0b3c8f2d9c60e2c043c
+    container_name: sparkyfitness-server
+    restart: unless-stopped
+    stop_grace_period: 20s
+    environment:
+      SPARKY_FITNESS_DB_HOST: sparkyfitness-db
+      SPARKY_FITNESS_DB_PORT: 5432
+      SPARKY_FITNESS_DB_NAME: sparkyfitness_db
+      SPARKY_FITNESS_DB_USER: sparky
+      SPARKY_FITNESS_DB_PASSWORD: ${SPARKY_FITNESS_DB_PASSWORD}
+      SPARKY_FITNESS_APP_DB_USER: sparky_app
+      SPARKY_FITNESS_APP_DB_PASSWORD: ${SPARKY_FITNESS_APP_DB_PASSWORD}
+      SPARKY_FITNESS_FRONTEND_URL: https://sparkyfitness.${DOMAIN}
+      SPARKY_FITNESS_API_ENCRYPTION_KEY: ${SPARKY_FITNESS_API_ENCRYPTION_KEY}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      NODE_ENV: production
+      TZ: ${TZ}
+      SPARKY_FITNESS_LOG_LEVEL: ERROR
+      SPARKY_FITNESS_SHUTDOWN_TIMEOUT_SECONDS: 15
+      SPARKY_FITNESS_SERVER_PORT: 3010
+      # Traefik, then the frontend's nginx.
+      SPARKY_FITNESS_TRUSTED_PROXY_HOPS: 2
+      # Authentik OIDC. The provider stays off until SPARKY_FITNESS_OIDC_CLIENT_SECRET has a value.
+      SPARKY_FITNESS_OIDC_AUTH_ENABLED: "true"
+      SPARKY_FITNESS_OIDC_PROVIDER_SLUG: authentik
+      SPARKY_FITNESS_OIDC_PROVIDER_NAME: Authentik
+      SPARKY_FITNESS_OIDC_ISSUER_URL: https://auth.${DOMAIN}/application/o/sparkyfitness/
+      SPARKY_FITNESS_OIDC_CLIENT_ID: gMpW4CGwsx8vYV4XYdnTJGQFHCFHfTdkqReet5DU
+      SPARKY_FITNESS_OIDC_CLIENT_SECRET: ${SPARKY_FITNESS_OIDC_CLIENT_SECRET}
+      SPARKY_FITNESS_OIDC_ADMIN_GROUP: admin
+    volumes:
+      - ${DOCKER_DATA_DIR}/sparkyfitness/backup:/app/SparkyFitnessServer/backup
+      - ${DOCKER_DATA_DIR}/sparkyfitness/uploads:/app/SparkyFitnessServer/uploads
+    depends_on:
+      sparkyfitness-db:
+        condition: service_healthy
+    networks:
+      - default
+
+  sparkyfitness-frontend:
+    image: codewithcj/sparkyfitness:v1.13.2@sha256:155cb6ad2cc0de06007199f5ba7628c37bdeedbe10068527d855e6f2fc961837
+    container_name: sparkyfitness-frontend
+    restart: unless-stopped
+    environment:
+      SPARKY_FITNESS_FRONTEND_URL: https://sparkyfitness.${DOMAIN}
+      SPARKY_FITNESS_SERVER_HOST: sparkyfitness-server
+      SPARKY_FITNESS_SERVER_PORT: 3010
+      NGINX_LISTEN_PORT: 80
+    depends_on:
+      - sparkyfitness-server
+    networks:
+      - npm
+      - default
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=npm
+      - traefik.http.routers.sparkyfitness.rule=Host(`sparkyfitness.${DOMAIN}`)
+      - traefik.http.routers.sparkyfitness.entrypoints=websecure
+      - traefik.http.routers.sparkyfitness.tls=true
+      - traefik.http.services.sparkyfitness.loadbalancer.server.port=80
+      - homepage.group=Utilities
+      - homepage.name=SparkyFitness
+      - homepage.icon=sparky-fitness.png
+      - homepage.href=https://sparkyfitness.${DOMAIN}/
+      - homepage.description=Fitness and nutrition tracker
+
+networks:
+  npm:
+    external: true

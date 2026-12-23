@@ -20,6 +20,7 @@ locals {
     radarr         = { name = "Radarr", icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg", url = "https://radarr.makstra.nl", internal_only = true }
     radarrexternal = { name = "Radarr external", icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg", url = "https://radarrexternal.makstra.nl", internal_only = true }
     romm           = { name = "romm", icon = "romm.svg", url = "https://romm.makstra.nl" }
+    sparkyfitness  = { name = "SparkyFitness", icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sparky-fitness.png", url = "https://sparkyfitness.makstra.nl" }
     tandoor        = { name = "tandoor", icon = "tandoor.svg", url = "https://tandoor.makstra.nl/", internal_only = true }
     termix         = { name = "termix", icon = "termix.svg", url = "https://termix.makstra.nl", internal_only = true }
   }
