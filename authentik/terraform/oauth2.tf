@@ -141,6 +141,11 @@ locals {
       sub_mode         = "user_id"
       scopes           = ["openid", "email_verified", "profile"]
     }
+    sparkyfitness = {
+      name      = "Provider for sparkyfitness"
+      client_id = "gMpW4CGwsx8vYV4XYdnTJGQFHCFHfTdkqReet5DU"
+      redirects = [{ url = "https://sparkyfitness.makstra.nl/api/auth/sso/callback/authentik" }]
+    }
     tandoor = {
       name            = "Provider for tandoor"
       client_id       = "iNqRpt5Ywm3kjPaoQ69Luyy5YmWvMvbzhSUfqxbu"

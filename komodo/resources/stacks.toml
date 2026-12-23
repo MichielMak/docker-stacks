@@ -893,6 +893,22 @@ MEDIA_DIR=[[MEDIA_DIR]]
 """
 
 [[stack]]
+name = "sparkyfitness"
+tags = ["gitops"]
+
+[stack.config]
+server = "Local"
+linked_repo = "docker-stacks"
+run_directory = "sparkyfitness"
+compose_cmd_wrapper = "sops exec-env secrets.sops.env '[[COMPOSE_COMMAND]]'"
+compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
+environment = """
+DOMAIN=[[DOMAIN]]
+DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
+TZ=Europe/Amsterdam
+"""
+
+[[stack]]
 name = "spotizerr"
 tags = ["gitops"]
 
