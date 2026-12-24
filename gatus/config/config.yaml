@@ -205,6 +205,17 @@ endpoints:
       - "[BODY].data[0].devices[3].status == online"
     alerts: *unifi-alerts
 
+  - name: U7 Outdoor
+    group: Unifi - Rob
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=6C63F8778A8B000000000920504A00000000099D673100000000683096B3%3A1814675808"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[4].id == 58D61FC8C015"
+      - "[BODY].data[0].devices[4].status == online"
+    alerts: *unifi-alerts
+
   - name: U7 Lite Tuinkamer
     group: Unifi - Rob
     url: "https://api.ui.com/v1/devices?hostIds%5B%5D=6C63F8778A8B000000000920504A00000000099D673100000000683096B3%3A1814675808"
