@@ -1,8 +1,8 @@
 # Gatus configuration. Docs: https://github.com/TwiN/gatus#configuration
 # ${VAR} values come from the container environment (compose.yaml), secrets from secrets.sops.env.
 #
-# Mirrors the Uptime Kuma monitors. Kuma "retries" N becomes failure-threshold N+1:
-# Kuma alerts after the first failure plus N failed retries.
+# Converted from the old Uptime Kuma monitors. Kuma "retries" N became failure-threshold N+1:
+# Kuma alerted after the first failure plus N failed retries.
 
 storage:
   type: sqlite
