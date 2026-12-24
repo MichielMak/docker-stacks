@@ -6,8 +6,24 @@ route:
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 12h
+  routes:
+    # Dead man's switch (rules/alerts-watchdog.yml): ping healthchecks about every minute.
+    - matchers:
+        - alertname="Watchdog"
+      receiver: watchdog
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 1m
 
 receivers:
+  - name: watchdog
+    webhook_configs:
+      # The ping URL of the alertmanager-watchdog check. It's a secret (HC_WATCHDOG_PING_URL in
+      # secrets.sops.env), and Alertmanager doesn't expand env vars here, so the container's
+      # entrypoint writes it to this file.
+      - url_file: /tmp/watchdog-url
+        send_resolved: false
+
   - name: gotify
     webhook_configs:
       - url: http://alertmanager-gotify:8080/gotify_webhook

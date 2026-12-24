@@ -26,7 +26,7 @@ include_resources = true
 include_variables = false
 include_user_groups = false
 
-# Plain Variables from variables.toml. Secret Variables (like KOMODO_ALERTER_GOTIFY_URL)
+# Plain Variables from variables.toml. Secret Variables (like RENOVATE_DISPATCH_TOKEN)
 # stay in Komodo's DB and aren't in the TOML, so delete must stay false here.
 [[resource_sync]]
 name = "docker-stacks-variables"

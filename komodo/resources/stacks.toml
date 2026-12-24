@@ -443,20 +443,6 @@ services = ["kometa"]
 requires = "Restart"
 
 [[stack]]
-name = "komodo-gotify"
-tags = ["gitops"]
-
-[stack.config]
-server = "Local"
-linked_repo = "docker-stacks"
-run_directory = "gotify-alerter"
-compose_cmd_wrapper = "sops exec-env secrets.sops.env '[[COMPOSE_COMMAND]]'"
-compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
-environment = """
-GOTIFY_URL=http://gotify:80
-"""
-
-[[stack]]
 name = "lidarr"
 tags = ["gitops"]
 
