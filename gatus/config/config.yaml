@@ -83,50 +83,74 @@ endpoints:
       - type: pagerduty
         failure-threshold: 4
 
-  # --- UniFi (Site Manager API) ---
-  # Gatus JSONPath has no filters, so each device is addressed by its position:
-  # data[0].devices[<index>]. Each URL asks for one site (hostIds[]), because the API
-  # returns the sites in a random order. The device order within a site is mostly
-  # stable, but can change (for example after adopting a device); the id condition
+  # --- UniFi ---
+  # One API key (GATUS_UNIFI_API_KEY) for both sites: UCG-Max (Michiel) and UCG Ultra Rob.
+  #
+  # Michiel's network devices: the Network API through the Site Manager Cloud Connector,
+  # one URL per device (site and device UUIDs, from /v1/sites and /v1/sites/{site}/devices).
+  # A change in device order can't break these. The connector only works for consoles
+  # the key's owner owns, so Rob's site and the G4 Instant (Protect, which this key may
+  # not read) use the device list below.
+  #
+  # Device list (Site Manager /v1/devices): Gatus JSONPath has no filters, so each device
+  # is addressed by its position: data[0].devices[<index>]. Each URL asks for one site
+  # (hostIds[]), because the API returns the sites in a random order. The device order
+  # within a site can change (for example after adopting a device); the id condition
   # guards it: if UniFi reorders the devices, the check fails and alerts instead of
   # watching the wrong device. Then update the indexes to the new order.
-  # One API key covers both sites: UCG-Max (Michiel) and UCG Ultra Rob.
 
   - name: USW-Lite-8-PoE meterkast
     group: Unifi - Michiel
-    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    url: "https://api.ui.com/v1/connector/consoles/0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493/proxy/network/integration/v1/sites/88f7af54-98f8-306a-a1c7-c9349722b1f6/devices/92e31b07-4808-3b4e-a729-69bb0bf34e6d"
     interval: 5m
     headers: &unifi-headers
       X-API-KEY: "${GATUS_UNIFI_API_KEY}"
       Accept: application/json
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[1].id == 28704EC04158"
-      - "[BODY].data[0].devices[1].status == online"
+      - "[BODY].state == ONLINE"
     alerts: &unifi-alerts
       - type: pagerduty
         failure-threshold: 4
 
   - name: USW Flex Mini
     group: Unifi - Michiel
-    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    url: "https://api.ui.com/v1/connector/consoles/0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493/proxy/network/integration/v1/sites/88f7af54-98f8-306a-a1c7-c9349722b1f6/devices/17b97099-41d9-317c-9cf3-4d2ea9b35c9a"
     interval: 5m
     headers: *unifi-headers
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[2].id == 6C63F85CC5B4"
-      - "[BODY].data[0].devices[2].status == online"
+      - "[BODY].state == ONLINE"
     alerts: *unifi-alerts
 
   - name: Switch Flex Mini
     group: Unifi - Michiel
-    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    url: "https://api.ui.com/v1/connector/consoles/0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493/proxy/network/integration/v1/sites/88f7af54-98f8-306a-a1c7-c9349722b1f6/devices/1085ba8d-9e0c-35ac-88e7-10eefdd63c43"
     interval: 5m
     headers: *unifi-headers
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[3].id == 9C05D6F65612"
-      - "[BODY].data[0].devices[3].status == online"
+      - "[BODY].state == ONLINE"
+    alerts: *unifi-alerts
+
+  - name: U6 Enterprise IW woonkamer
+    group: Unifi - Michiel
+    url: "https://api.ui.com/v1/connector/consoles/0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493/proxy/network/integration/v1/sites/88f7af54-98f8-306a-a1c7-c9349722b1f6/devices/afb25bd8-473d-39f9-a54f-223f2c442970"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].state == ONLINE"
+    alerts: *unifi-alerts
+
+  - name: U6 Enterprise IW werkkamer
+    group: Unifi - Michiel
+    url: "https://api.ui.com/v1/connector/consoles/0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493/proxy/network/integration/v1/sites/88f7af54-98f8-306a-a1c7-c9349722b1f6/devices/2678273f-85bd-3835-9122-d612d798864a"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].state == ONLINE"
     alerts: *unifi-alerts
 
   - name: G4 Instant
@@ -138,28 +162,6 @@ endpoints:
       - "[STATUS] == 200"
       - "[BODY].data[0].devices[4].id == 699349a1001d1f03e4015c43"
       - "[BODY].data[0].devices[4].status == online"
-    alerts: *unifi-alerts
-
-  - name: U6 Enterprise IW woonkamer
-    group: Unifi - Michiel
-    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
-    interval: 5m
-    headers: *unifi-headers
-    conditions:
-      - "[STATUS] == 200"
-      - "[BODY].data[0].devices[5].id == D8B370D0CEBE"
-      - "[BODY].data[0].devices[5].status == online"
-    alerts: *unifi-alerts
-
-  - name: U6 Enterprise IW werkkamer
-    group: Unifi - Michiel
-    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
-    interval: 5m
-    headers: *unifi-headers
-    conditions:
-      - "[STATUS] == 200"
-      - "[BODY].data[0].devices[6].id == D8B370D0E444"
-      - "[BODY].data[0].devices[6].status == online"
     alerts: *unifi-alerts
 
   - name: UCG Ultra
