@@ -24,8 +24,9 @@ groups:
         annotations:
           summary: "Komodo procedure {{ $labels.name }} failed"
           description: >
-            The last run of procedure {{ $labels.name }} failed. For Gitops this means stacks
-            aren't deployed from git. Open the procedure in Komodo and read the failed stage's Update.
+            The last run of procedure {{ $labels.name }} failed.{{ if eq $labels.name "Gitops" }}
+            Stacks aren't deployed from git until it runs green.{{ end }} Open the procedure in
+            Komodo and read the failed stage's Update.
 
       - alert: KomodoProcedureScheduleError
         expr: komodo_procedure_schedule_error{job="komodo"} == 1
