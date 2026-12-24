@@ -44,6 +44,11 @@ locals {
       redirects  = [{ url = "https://makstra.cloudflareaccess.com/cdn-cgi/access/callback" }]
       login_flow = true
     }
+    gatus = {
+      name      = "Provider for gatus"
+      client_id = "aHW5jdkAFJ5b4X2FdlIdGMFE5POxqdmNWjYIf2Cp"
+      redirects = [{ url = "https://gatus.makstra.nl/authorization-code/callback" }]
+    }
     gotify = {
       name                    = "Provider for gotify"
       client_id               = "rDI50IHthgaNiLgwpcCF6hn2r2KH6FggEN68MEaj"

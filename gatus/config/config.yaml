@@ -1,0 +1,217 @@
+# Gatus configuration. Docs: https://github.com/TwiN/gatus#configuration
+# ${VAR} values come from the container environment (compose.yaml), secrets from secrets.sops.env.
+#
+# Mirrors the Uptime Kuma monitors. Kuma "retries" N becomes failure-threshold N+1:
+# Kuma alerts after the first failure plus N failed retries.
+
+storage:
+  type: sqlite
+  path: /data/data.db
+
+ui:
+  title: Status | Makstra
+  header: Makstra status
+
+security:
+  oidc:
+    issuer-url: "https://auth.${DOMAIN}/application/o/gatus/"
+    redirect-url: "https://gatus.${DOMAIN}/authorization-code/callback"
+    client-id: "${GATUS_OIDC_CLIENT_ID}"
+    client-secret: "${GATUS_OIDC_CLIENT_SECRET}"
+    scopes: ["openid"]
+
+alerting:
+  pagerduty:
+    integration-key: "${GATUS_PAGERDUTY_INTEGRATION_KEY}"
+    default-alert:
+      # Resolves the PagerDuty incident instead of opening a new one.
+      send-on-resolved: true
+      success-threshold: 1
+
+endpoints:
+  # --- Local ---
+  - name: Nextcloud
+    group: Local
+    url: "https://nextcloud.${DOMAIN}/status.php"
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].installed == true"
+      - "[BODY].maintenance == false"
+    alerts:
+      - type: pagerduty
+        failure-threshold: 1
+
+  # --- Public - Makstra ---
+  - name: Plex - local
+    group: Public - Makstra
+    url: "http://plex:32400/identity"
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+    alerts:
+      - type: pagerduty
+        failure-threshold: 3
+
+  - name: Overseerr - local
+    group: Public - Makstra
+    url: "http://overseerr:5055/api/v1/status"
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+    alerts:
+      - type: pagerduty
+        failure-threshold: 3
+
+  - name: Overseerr - HTTPS
+    group: Public - Makstra
+    url: "https://overseerr.${DOMAIN}"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 300"
+    alerts:
+      - type: pagerduty
+        failure-threshold: 4
+
+  - name: Deemix - HTTPS
+    group: Public - Makstra
+    url: "https://deemix.${DOMAIN}"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 300"
+    alerts:
+      - type: pagerduty
+        failure-threshold: 4
+
+  # --- UniFi (Site Manager API) ---
+  # Gatus JSONPath has no filters, so each device is addressed by its position:
+  # data[0].devices[<index>]. Each URL asks for one site (hostIds[]), because the API
+  # returns the sites in a random order. The device order within a site is stable;
+  # the id condition guards it: if UniFi reorders the devices, the check fails and
+  # alerts instead of watching the wrong device.
+  # One API key covers both sites: UCG-Max (Michiel) and UCG Ultra Rob.
+
+  - name: USW-Lite-8-PoE meterkast
+    group: Unifi - Michiel
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    interval: 5m
+    headers: &unifi-headers
+      X-API-KEY: "${GATUS_UNIFI_API_KEY}"
+      Accept: application/json
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[1].id == 28704EC04158"
+      - "[BODY].data[0].devices[1].status == online"
+    alerts: &unifi-alerts
+      - type: pagerduty
+        failure-threshold: 4
+
+  - name: USW Flex Mini
+    group: Unifi - Michiel
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[2].id == 6C63F85CC5B4"
+      - "[BODY].data[0].devices[2].status == online"
+    alerts: *unifi-alerts
+
+  - name: Switch Flex Mini
+    group: Unifi - Michiel
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[3].id == 9C05D6F65612"
+      - "[BODY].data[0].devices[3].status == online"
+    alerts: *unifi-alerts
+
+  - name: G4 Instant
+    group: Unifi - Michiel
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[4].id == 699349a1001d1f03e4015c43"
+      - "[BODY].data[0].devices[4].status == online"
+    alerts: *unifi-alerts
+
+  - name: U6 Enterprise IW woonkamer
+    group: Unifi - Michiel
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[5].id == D8B370D0CEBE"
+      - "[BODY].data[0].devices[5].status == online"
+    alerts: *unifi-alerts
+
+  - name: U6 Enterprise IW werkkamer
+    group: Unifi - Michiel
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[6].id == D8B370D0E444"
+      - "[BODY].data[0].devices[6].status == online"
+    alerts: *unifi-alerts
+
+  - name: UCG Ultra
+    group: Unifi - Rob
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=6C63F8778A8B000000000920504A00000000099D673100000000683096B3%3A1814675808"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[0].id == 6C63F8778A8B"
+      - "[BODY].data[0].devices[0].status == online"
+    alerts: *unifi-alerts
+
+  - name: U7 Lite Studeerkamer
+    group: Unifi - Rob
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=6C63F8778A8B000000000920504A00000000099D673100000000683096B3%3A1814675808"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[1].id == 1C0B8B562301"
+      - "[BODY].data[0].devices[1].status == online"
+    alerts: *unifi-alerts
+
+  - name: USW-Lite-8-PoE
+    group: Unifi - Rob
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=6C63F8778A8B000000000920504A00000000099D673100000000683096B3%3A1814675808"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[2].id == 58D61F303FFA"
+      - "[BODY].data[0].devices[2].status == online"
+    alerts: *unifi-alerts
+
+  - name: U7 Lite Voorkant
+    group: Unifi - Rob
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=6C63F8778A8B000000000920504A00000000099D673100000000683096B3%3A1814675808"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[3].id == 1C0B8B5627AB"
+      - "[BODY].data[0].devices[3].status == online"
+    alerts: *unifi-alerts
+
+  - name: U7 Lite Tuinkamer
+    group: Unifi - Rob
+    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=6C63F8778A8B000000000920504A00000000099D673100000000683096B3%3A1814675808"
+    interval: 5m
+    headers: *unifi-headers
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].devices[5].id == 1C0B8B56239D"
+      - "[BODY].data[0].devices[5].status == online"
+    alerts: *unifi-alerts

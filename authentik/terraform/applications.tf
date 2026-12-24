@@ -10,6 +10,7 @@ locals {
     booklore       = { name = "grimmory", icon = "grimmory.svg", url = "https://grimmory.makstra.nl" }
     booklore-guest = { name = "booklore-guest", icon = "", url = "https://bookloretest.makstra.nl", proxy = "booklore_guest" }
     cloudflare     = { name = "cloudflare", icon = "cloudflare.svg", url = "" }
+    gatus          = { name = "Gatus", icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gatus.svg", url = "https://gatus.makstra.nl", internal_only = true }
     gotify         = { name = "gotify", icon = "gotify.svg", url = "https://notifications.makstra.nl", internal_only = true, binding_order = 1 }
     home-assistant = { name = "Home Assistant", icon = "hass.svg", url = "https://hass.makstra.nl", internal_only = true }
     immich         = { name = "immich", icon = "immich.png", url = "https://photos.makstra.nl", internal_only = true }
