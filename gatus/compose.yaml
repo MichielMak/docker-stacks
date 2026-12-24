@@ -23,8 +23,7 @@ services:
       - homepage.icon=gatus.png
       - homepage.href=https://gatus.${DOMAIN}/
       - homepage.description=Uptime monitoring, configured in git
-      - homepage.widget.type=gatus
-      - homepage.widget.url=http://gatus:8080
+      # No homepage.widget: Gatus OIDC also protects /api/v1/endpoints/statuses, and the widget can't log in.
       - traefik.enable=true
       - traefik.http.routers.gatus.rule=Host(`gatus.${DOMAIN}`)
       - traefik.http.routers.gatus.entrypoints=websecure
