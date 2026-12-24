@@ -86,11 +86,25 @@ tags = ["gitops"]
 [procedure.config]
 schedule = "Every day at 04:00"
 
+# One prune per stage: executions in a stage run in parallel, and Komodo allows
+# only one prune per server at a time ("Resource is busy").
 [[procedure.config.stage]]
-name = "Stage 1"
+name = "Images"
 enabled = true
 executions = [
   { execution.type = "PruneImages", execution.params.server = "Local", enabled = true },
+]
+
+[[procedure.config.stage]]
+name = "Build cache"
+enabled = true
+executions = [
   { execution.type = "PruneBuildx", execution.params.server = "Local", enabled = true },
+]
+
+[[procedure.config.stage]]
+name = "Networks"
+enabled = true
+executions = [
   { execution.type = "PruneNetworks", execution.params.server = "Local", enabled = true },
 ]
