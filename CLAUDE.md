@@ -19,7 +19,7 @@ Each service lives in its own directory with a `compose.yaml`:
 Notable directories:
 - `traefik/` — reverse proxy; `traefik/dynamic/` holds static route configs for non-Docker services (HASS, Unifi, Proxmox, TrueNAS)
 - `komodo/` — the GitOps orchestrator itself (with MongoDB backend)
-- `komodo/resources/` — everything Komodo manages, as Resource Sync TOML (stacks, server, repos, procedures, alerter, builder, plain Variables, the sync itself)
+- `komodo/resources/` — everything Komodo manages, as Resource Sync TOML (stacks, server, repos, procedures, builder, plain Variables, the sync itself)
 - `scripts/` — `komodo-migrate.py`, the one-off migration tool that moved stack secrets into SOPS and generated the TOML
 - `homepage/` — dashboard aggregating all services
 - `cloudflare/` — OpenTofu config for the Cloudflare tunnel routes, DNS and Access (see "Cloudflare (OpenTofu)")
@@ -110,7 +110,7 @@ The wrapper runs in the stack's run directory inside `komodo-periphery`. Periphe
 - **Values are passed literally.** Unlike a compose `.env` file, `$` isn't expanded, and quotes aren't stripped.
 - **Never** put a secret in `stacks.toml`, `compose.yaml`, or a plaintext `secrets.env`. Pre-commit blocks unencrypted `*.sops.env`, `secrets.env` and `*.agekey`, and gitleaks runs on every commit.
 - **Never** add `config` to `compose_cmd_wrapper_include`: Komodo 2.3.x logs the resolved compose config unredacted ([moghtech/komodo#1636](https://github.com/moghtech/komodo/issues/1636)).
-- **Komodo-internal secrets** stay in Komodo as secret Variables, referenced as `[[NAME]]`, for example the alerter URL `[[KOMODO_ALERTER_GOTIFY_URL]]`. They're not in `variables.toml`.
+- **Komodo-internal secrets** stay in Komodo as secret Variables, referenced as `[[NAME]]`, for example `[[RENOVATE_DISPATCH_TOKEN]]`. They're not in `variables.toml`.
 
 - **Private registries** (like `dhi.io`, Docker Hardened Images): the login is a Komodo registry account, added in the UI under Settings → Providers → Registry (domain, username, access token). The Resource Sync can't manage these, because they hold a token. A stack uses one by setting both `registry_provider` (the domain) and `registry_account` (the username) in `stacks.toml`. Komodo then runs `docker login` before the pull. With only `registry_account` set, Komodo doesn't log in.
 

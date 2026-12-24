@@ -1,0 +1,17 @@
+# Dead man's switch. Watchdog always fires. Alertmanager sends it to the "alertmanager-watchdog"
+# check in the healthchecks stack about every minute (route and receiver "watchdog" in
+# alertmanager.yml). When the pings stop, VictoriaMetrics, vmalert or Alertmanager is broken, and
+# healthchecks notifies Gotify directly. This doesn't cover the host or Gotify itself going down.
+groups:
+  - name: watchdog
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: "Alerting pipeline is working"
+          description: >
+            Always firing, on purpose. Alertmanager sends it only to healthchecks, never to Gotify.
+            When healthchecks reports the alertmanager-watchdog check as down, alerts aren't being
+            delivered: check victoriametrics, vmalert and alertmanager.

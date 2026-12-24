@@ -157,6 +157,17 @@ services:
     container_name: alertmanager
     restart: unless-stopped
     user: "${PUID}:${PGID}"
+    # Alertmanager can't read env vars in its config, so write the Watchdog ping URL to the file
+    # that the watchdog receiver reads (url_file), then start Alertmanager with the command below.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - printf '%s' "$$HC_WATCHDOG_PING_URL" > /tmp/watchdog-url && exec /bin/alertmanager "$$@"
+      - alertmanager
+    environment:
+      - HC_WATCHDOG_PING_URL=${HC_WATCHDOG_PING_URL}
+    tmpfs:
+      - /tmp:mode=1777
     command:
       - --config.file=/config/alertmanager.yml
       - --storage.path=/alertmanager
