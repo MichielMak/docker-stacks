@@ -78,13 +78,19 @@ config = {}
 
 [[procedure]]
 name = "clean images"
+description = "Daily prune of unused images, build cache and networks. Replaces the TrueNAS cron job."
 tags = ["gitops"]
 
+# Runs after Global Auto Update (03:00), so images it replaced are removed the same night.
+# No PruneVolumes or PruneSystem: they delete named volumes of any stack that is down.
 [procedure.config]
+schedule = "Every day at 04:00"
 
 [[procedure.config.stage]]
 name = "Stage 1"
 enabled = true
 executions = [
   { execution.type = "PruneImages", execution.params.server = "Local", enabled = true },
+  { execution.type = "PruneBuildx", execution.params.server = "Local", enabled = true },
+  { execution.type = "PruneNetworks", execution.params.server = "Local", enabled = true },
 ]
