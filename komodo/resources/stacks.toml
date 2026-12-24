@@ -256,6 +256,27 @@ PGID=[[PGID]]
 """
 
 [[stack]]
+name = "gatus"
+tags = ["gitops"]
+
+[stack.config]
+server = "Local"
+linked_repo = "docker-stacks"
+run_directory = "gatus"
+compose_cmd_wrapper = "sops exec-env secrets.sops.env '[[COMPOSE_COMMAND]]'"
+compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
+environment = """
+DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
+DOMAIN=[[DOMAIN]]
+GATUS_OIDC_CLIENT_ID=aHW5jdkAFJ5b4X2FdlIdGMFE5POxqdmNWjYIf2Cp
+"""
+
+[[stack.config.config_files]]
+path = "config/config.yaml"
+services = ["gatus"]
+requires = "Restart"
+
+[[stack]]
 name = "gotify"
 tags = ["gitops"]
 

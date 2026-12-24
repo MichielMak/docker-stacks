@@ -1,0 +1,36 @@
+services:
+  gatus:
+    image: twinproduction/gatus:v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415
+    container_name: gatus
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Amsterdam
+      - DOMAIN=${DOMAIN}
+      - GATUS_OIDC_CLIENT_ID=${GATUS_OIDC_CLIENT_ID}
+      # From secrets.sops.env
+      - GATUS_OIDC_CLIENT_SECRET=${GATUS_OIDC_CLIENT_SECRET}
+      - GATUS_PAGERDUTY_INTEGRATION_KEY=${GATUS_PAGERDUTY_INTEGRATION_KEY}
+      - GATUS_UNIFI_API_KEY=${GATUS_UNIFI_API_KEY}
+    volumes:
+      # A directory, not the single file: git replaces config.yaml on pull, and a file bind mount would keep the old one.
+      - ./config:/config:ro
+      - ${DOCKER_DATA_DIR}/gatus/data:/data
+    networks:
+      - npm
+    labels:
+      - homepage.group=Infra
+      - homepage.name=Gatus
+      - homepage.icon=gatus.png
+      - homepage.href=https://gatus.${DOMAIN}/
+      - homepage.description=Uptime monitoring, configured in git
+      - homepage.widget.type=gatus
+      - homepage.widget.url=http://gatus:8080
+      - traefik.enable=true
+      - traefik.http.routers.gatus.rule=Host(`gatus.${DOMAIN}`)
+      - traefik.http.routers.gatus.entrypoints=websecure
+      - traefik.http.routers.gatus.tls=true
+      - traefik.http.services.gatus.loadbalancer.server.port=8080
+
+networks:
+  npm:
+    external: true
