@@ -13,6 +13,11 @@ services:
       - termix-data:/app/data
     environment:
       PORT: '8080'
+      # SSO only: no password form, no self-registration, go straight to Authentik.
+      # If Authentik is down, set these back and redeploy to get the login form back.
+      ALLOW_PASSWORD_LOGIN: 'false'
+      ALLOW_REGISTRATION: 'false'
+      OIDC_SILENT_LOGIN_DEFAULT: 'true'
     depends_on:
       - guacd
     networks:
