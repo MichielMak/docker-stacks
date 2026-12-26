@@ -62,7 +62,7 @@ services:
       - COLLABORATION_APP_PROOF_DISABLE=true
     volumes:
       - ${DOCKER_DATA_DIR}/opencloud/config:/etc/opencloud
-      - ${MEDIA_DIR}/opencloud:/var/lib/opencloud
+      - ${OPENCLOUD_DATA_DIR}:/var/lib/opencloud
       - ./csp.yaml:/etc/opencloud/csp.yaml:ro
       - ./app-registry.yaml:/etc/opencloud/app-registry.yaml:ro
     networks:
