@@ -592,7 +592,7 @@ compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
 environment = """
 DOMAIN=[[DOMAIN]]
 DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
-MEDIA_DIR=[[MEDIA_DIR]]
+OPENCLOUD_DATA_DIR=/mnt/vol2/opencloud
 PUID=[[PUID]]
 PGID=[[PGID]]
 """
