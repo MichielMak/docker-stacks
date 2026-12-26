@@ -151,15 +151,6 @@ locals {
       client_id = "gMpW4CGwsx8vYV4XYdnTJGQFHCFHfTdkqReet5DU"
       redirects = [{ url = "https://sparkyfitness.makstra.nl/api/auth/sso/callback/authentik" }]
     }
-    tandoor = {
-      name            = "Provider for tandoor"
-      client_id       = "iNqRpt5Ywm3kjPaoQ69Luyy5YmWvMvbzhSUfqxbu"
-      federate_google = true
-      redirects = [
-        { url = "https://tandoor.makstra.nl/accounts/oidc/authentik/login/callback/", mode = "regex" },
-        { url = "https://tandoor.makstra.nl/accounts/oidc/oidc/login/callback/" },
-      ]
-    }
     termix = {
       name                    = "Provider for termix"
       client_id               = "A9oIKboMJEulcSV9nigZXDX0DmrMdWE9CGcmkhkb"
