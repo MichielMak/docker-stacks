@@ -42,6 +42,17 @@ endpoints:
       - type: pagerduty
         failure-threshold: 1
 
+  - name: OpenCloud
+    group: Local
+    url: "https://cloud.${DOMAIN}/status.php"
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].maintenance == false"
+    alerts:
+      - type: pagerduty
+        failure-threshold: 1
+
   # --- Public - Makstra ---
   - name: Plex - local
     group: Public - Makstra

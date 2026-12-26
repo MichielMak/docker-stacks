@@ -1,0 +1,141 @@
+services:
+  opencloud:
+    image: opencloudeu/opencloud:9.1.2@sha256:f0ca354de614f4196ce67e9a2bd896baf3b08e77fe5794ba3c7905b056cf0d66
+    container_name: opencloud
+    restart: unless-stopped
+    user: ${PUID}:${PGID}
+    # `opencloud init` writes a config with random secrets on the first start and fails once it exists.
+    entrypoint: ["/bin/sh"]
+    command: ["-c", "opencloud init || true; opencloud server"]
+    depends_on:
+      thumbnails:
+        condition: service_healthy
+    environment:
+      - OC_URL=https://cloud.${DOMAIN}
+      - OC_LOG_LEVEL=info
+      - OC_INSECURE=false
+      - PROXY_TLS=false
+      - PROXY_CSP_CONFIG_FILE_LOCATION=/etc/opencloud/csp.yaml
+      # Read by csp.yaml.
+      - IDP_DOMAIN=auth.${DOMAIN}
+      - EURO_OFFICE_DOMAIN=cloud-office.${DOMAIN}
+      # Authentik replaces the built-in IDP. The built-in LDAP (idm) stays: it stores the auto-provisioned users.
+      # Thumbnails run in their own container below. Collaboration is the WOPI server for Euro-Office.
+      - OC_EXCLUDE_RUN_SERVICES=idp,thumbnails
+      - OC_ADD_RUN_SERVICES=collaboration
+      - WEBDAV_THUMBNAILS_GENERATOR_URL=http://thumbnails:9186
+      # --- Authentik (provider `opencloud` in authentik/terraform/oauth2.tf) ---
+      - OC_OIDC_ISSUER=https://auth.${DOMAIN}/application/o/opencloud/
+      - OC_OIDC_CLIENT_ID=opencloud
+      - OC_OIDC_CLIENT_SCOPES=openid profile email
+      - PROXY_OIDC_REWRITE_WELLKNOWN=true
+      - PROXY_AUTOPROVISION_ACCOUNTS=true
+      # Users are matched by preferred_username (the Authentik username). Renaming a user in Authentik makes a new OpenCloud user.
+      - GRAPH_USERNAME_MATCH=none
+      # The `roles` claim (scope mapping `OpenCloud roles`) sets the role on every login:
+      # opencloudAdmin for the Authentik `admin` group, opencloudUser for everyone else.
+      - PROXY_ROLE_ASSIGNMENT_DRIVER=oidc
+      - PROXY_ROLE_ASSIGNMENT_OIDC_CLAIM=roles
+      - GRAPH_ASSIGN_DEFAULT_USER_ROLE=false
+      - SETTINGS_SETUP_DEFAULT_ASSIGNMENTS=false
+      # No local admin account: admins come from Authentik.
+      - OC_ADMIN_USER_ID=
+      - FRONTEND_READONLY_USER_ATTRIBUTES=user.onPremisesSamAccountName,user.displayName,user.mail,user.passwordProfile,user.accountEnabled,user.appRoleAssignments
+      - WEB_OPTION_ACCOUNT_EDIT_LINK_HREF=https://auth.${DOMAIN}/if/user/
+      # Every client uses the same Authentik provider, so they all share one issuer.
+      - WEBFINGER_WEB_OIDC_CLIENT_ID=opencloud
+      - WEBFINGER_WEB_OIDC_CLIENT_SCOPES=openid profile email
+      - WEBFINGER_DESKTOP_OIDC_CLIENT_ID=opencloud
+      - WEBFINGER_DESKTOP_OIDC_CLIENT_SCOPES=openid profile email offline_access
+      - WEBFINGER_ANDROID_OIDC_CLIENT_ID=opencloud
+      - WEBFINGER_ANDROID_OIDC_CLIENT_SCOPES=openid profile email offline_access
+      - WEBFINGER_IOS_OIDC_CLIENT_ID=opencloud
+      - WEBFINGER_IOS_OIDC_CLIENT_SCOPES=openid profile email offline_access
+      # --- Euro-Office (WOPI, served by OpenCloud under /wopi and /collaboration) ---
+      - COLLABORATION_WOPI_SRC=https://cloud.${DOMAIN}
+      - COLLABORATION_APP_NAME=Euro-Office
+      - COLLABORATION_APP_PRODUCT=OnlyOffice
+      - COLLABORATION_APP_ADDR=https://cloud-office.${DOMAIN}
+      - COLLABORATION_APP_ICON=https://cloud-office.${DOMAIN}/web-apps/apps/documenteditor/main/resources/img/favicon.ico
+      - COLLABORATION_APP_INSECURE=false
+      - COLLABORATION_CS3API_DATAGATEWAY_INSECURE=false
+      - COLLABORATION_APP_PROOF_DISABLE=true
+    volumes:
+      - ${DOCKER_DATA_DIR}/opencloud/config:/etc/opencloud
+      - ${MEDIA_DIR}/opencloud:/var/lib/opencloud
+      - ./csp.yaml:/etc/opencloud/csp.yaml:ro
+      - ./app-registry.yaml:/etc/opencloud/app-registry.yaml:ro
+    networks:
+      - npm
+      - thumbnails
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=npm
+      - traefik.http.routers.opencloud.rule=Host(`cloud.${DOMAIN}`)
+      - traefik.http.routers.opencloud.entrypoints=websecure
+      - traefik.http.routers.opencloud.tls=true
+      - traefik.http.services.opencloud.loadbalancer.server.port=9200
+      - homepage.group=Media
+      - homepage.name=OpenCloud
+      - homepage.icon=open-cloud.png
+      - homepage.href=https://cloud.${DOMAIN}/
+      - homepage.description=File sync and sharing
+
+  # Decodes untrusted images without access to the config, secrets or data of OpenCloud.
+  # It has no authentication: never publish its port or route to it through Traefik.
+  thumbnails:
+    # Same image as opencloud: keep both in sync.
+    image: opencloudeu/opencloud:9.1.2@sha256:f0ca354de614f4196ce67e9a2bd896baf3b08e77fe5794ba3c7905b056cf0d66
+    container_name: opencloud-thumbnails
+    restart: unless-stopped
+    user: ${PUID}:${PGID}
+    command: ["thumbnails", "server"]
+    environment:
+      - THUMBNAILS_HTTP_ADDR=0.0.0.0:9186
+      # webdav finds the service by WEBDAV_THUMBNAILS_GENERATOR_URL, there is no nats to register with.
+      - MICRO_REGISTRY=memory
+      - OC_LOG_LEVEL=info
+    networks:
+      - thumbnails
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "opencloud", "thumbnails", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  euro-office:
+    image: ghcr.io/euro-office/documentserver:v9.3.10@sha256:cf72abbbd8a1b2ab0516eb5f5a486c826debe763e1b73cf287d332443d03e486
+    container_name: opencloud-euro-office
+    restart: unless-stopped
+    environment:
+      - WOPI_ENABLED=true
+      - JWT_ENABLED=true
+      - JWT_SECRET=${EURO_OFFICE_JWT_SECRET}
+      # cloud.${DOMAIN} resolves to a LAN IP; without this the server refuses to fetch documents
+      - ALLOW_PRIVATE_IP_ADDRESS=true
+    volumes:
+      - ${DOCKER_DATA_DIR}/opencloud/euro-office/data:/var/www/euro-office/Data
+      - ${DOCKER_DATA_DIR}/opencloud/euro-office/lib:/var/lib/euro-office/documentserver
+    networks:
+      - npm
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.opencloud-office.rule=Host(`cloud-office.${DOMAIN}`)
+      - traefik.http.routers.opencloud-office.entrypoints=websecure
+      - traefik.http.routers.opencloud-office.tls=true
+      - traefik.http.services.opencloud-office.loadbalancer.server.port=80
+
+networks:
+  npm:
+    external: true
+  # No route to the outside: only opencloud and thumbnails are on it.
+  thumbnails:
+    internal: true

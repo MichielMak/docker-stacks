@@ -34,7 +34,6 @@ data "authentik_property_mapping_provider_scope" "custom" {
   for_each = {
     preferred_username = "Preferred username"
     email_verified     = "email_verified"
-    owncloud_role      = "owncloud-role"
   }
   name = each.value
 }
@@ -43,6 +42,7 @@ locals {
   scopes = merge(
     { for k, v in data.authentik_property_mapping_provider_scope.builtin : k => v.id },
     { for k, v in data.authentik_property_mapping_provider_scope.custom : k => v.id },
+    { opencloud_roles = authentik_property_mapping_provider_scope.opencloud_roles.id },
   )
 
   # The Google login source (Directory > Federation and Social login). Providers with

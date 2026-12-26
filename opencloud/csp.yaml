@@ -1,0 +1,53 @@
+# Content-Security-Policy for the OpenCloud web UI. Loaded via PROXY_CSP_CONFIG_FILE_LOCATION.
+# ${VAR|default} is expanded by OpenCloud from its environment (IDP_DOMAIN, EURO_OFFICE_DOMAIN in compose.yaml).
+# Based on config/opencloud/csp.yaml in opencloud-eu/opencloud-compose, without Collabora and the companion.
+directives:
+  child-src:
+    - '''self'''
+  connect-src:
+    - '''self'''
+    - 'blob:'
+    - 'https://raw.githubusercontent.com/opencloud-eu/awesome-apps/'
+    - 'https://${IDP_DOMAIN|auth.invalid}/'
+    - 'https://update.opencloud.eu/'
+    - 'https://tile.openstreetmap.org/'
+  default-src:
+    - '''none'''
+  font-src:
+    - '''self'''
+  frame-ancestors:
+    - '''self'''
+  frame-src:
+    - '''self'''
+    - 'blob:'
+    - 'https://embed.diagrams.net/'
+    - 'https://${EURO_OFFICE_DOMAIN|office.invalid}/'
+    # Needed for the external-sites web extension when embedding sites
+    - 'https://docs.opencloud.eu'
+    - 'https://${IDP_DOMAIN|auth.invalid}/'
+  img-src:
+    - '''self'''
+    - 'data:'
+    - 'blob:'
+    - 'https://raw.githubusercontent.com/opencloud-eu/awesome-apps/'
+    - 'https://tile.openstreetmap.org/'
+    - 'https://${EURO_OFFICE_DOMAIN|office.invalid}/'
+  manifest-src:
+    - '''self'''
+  media-src:
+    - '''self'''
+    - 'blob:'
+  object-src:
+    - '''self'''
+    - 'blob:'
+  script-src:
+    - '''self'''
+    - '''unsafe-inline'''
+    - 'https://${IDP_DOMAIN|auth.invalid}/'
+  style-src:
+    - '''self'''
+    - '''unsafe-inline'''
+    - 'blob:'
+  worker-src:
+    - "'self'"
+    - 'blob:'

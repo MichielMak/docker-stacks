@@ -1,4 +1,4 @@
-# OAuth2/OIDC providers, keyed by the application slug they belong to (owncloud-* have no application).
+# OAuth2/OIDC providers, keyed by the application slug they belong to.
 #
 # Each entry needs name, client_id and redirects. Everything else is optional; leave it out for the default:
 #   client_type     = "confidential" | "public"                 (default "confidential")
@@ -96,30 +96,22 @@ locals {
       sub_mode   = "user_username"
       scopes     = ["profile", "email"]
     }
-    owncloud-desktop = {
-      name            = "owncloud-desktop"
-      client_id       = "ocis-desktop"
-      federate_google = true
+    # One provider for the web, desktop, Android and iOS clients: OpenCloud accepts a single issuer,
+    # and Authentik gives every provider its own. WebFinger hands this client ID to every client.
+    opencloud = {
+      name             = "Provider for opencloud"
+      client_id        = "opencloud"
+      client_type      = "public"
+      implicit_consent = true
+      scopes           = ["openid", "profile", "email", "offline_access", "opencloud_roles"]
       redirects = [
-        { url = "http://127.0.0.1:*", mode = "regex" },
-        { url = "http://localhost:*", mode = "regex" },
-      ]
-    }
-    owncloud-ios = {
-      name            = "owncloud ios"
-      client_id       = "ocis-ios"
-      redirects       = [{ url = "oc://ios.owncloud.com" }]
-      federate_google = true
-    }
-    owncloud-spa = {
-      name            = "owncloud-spa"
-      client_id       = "YuBgut54sfqZ8Q4lNEz7NELkWtdtobFd6k8r0BnX"
-      client_type     = "public"
-      federate_google = true
-      scopes          = ["openid", "preferred_username", "owncloud_role", "profile", "email"]
-      redirects = [
-        { url = "https://owncloud.makstra.nl/oidc-callback.html" },
-        { url = "https://owncloud.makstra.nl/web-oidc-callback" },
+        { url = "https://cloud.makstra.nl/oidc-callback.html" },
+        { url = "https://cloud.makstra.nl/oidc-silent-redirect.html" },
+        { url = "https://cloud.makstra.nl/" },
+        { url = "http://127.0.0.1(:[0-9]+)?(/.*)?", mode = "regex" },
+        { url = "http://localhost(:[0-9]+)?(/.*)?", mode = "regex" },
+        { url = "oc://android.opencloud.eu" },
+        { url = "oc://ios.opencloud.eu" },
       ]
     }
     # Radarr 7 lets in one user: the verified email or `sub` in RADARR__AUTH__OIDCUSERIDENTIFIER.
