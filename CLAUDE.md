@@ -204,5 +204,5 @@ Agent sessions in OpenChamber, in the App's repos (`openchamber/claude-github-ap
 | Renovate | `renovate.json`, runner in `MichielMak/renovate-config` | Automated image updates (GitHub Actions) |
 | Cloudflare | `cloudflare/` | Tunnel routes, DNS, Access (OpenTofu) |
 | Plex | `plex/` | Media server |
-| Nextcloud | `nextcloud/` | File storage |
+| OpenCloud | `opencloud/` | File storage, with Euro-Office |
 | Immich | `immich-app/` | Photo management |

@@ -16,7 +16,6 @@ locals {
     immich         = { name = "immich", icon = "immich.png", url = "https://photos.makstra.nl", internal_only = true }
     komodo         = { name = "komodo", icon = "komodo.svg", url = "https://komodo.makstra.nl", internal_only = true }
     mealie         = { name = "mealie", icon = "mealie.svg", url = "https://mealie.makstra.nl" }
-    nextcloud      = { name = "nextcloud", icon = "nextcloud.svg", url = "https://nextcloud.makstra.nl", internal_only = true }
     npm            = { name = "npm", icon = "", url = "", proxy = "forwardauth", internal_only = true }
     opencloud      = { name = "OpenCloud", icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/open-cloud.svg", url = "https://cloud.makstra.nl", internal_only = true }
     radarr         = { name = "Radarr", icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg", url = "https://radarr.makstra.nl", internal_only = true }

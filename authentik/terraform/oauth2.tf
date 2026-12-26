@@ -88,14 +88,6 @@ locals {
       redirects = [{ url = "https://mealie.makstra.nl/login" }]
       sub_mode  = "user_email"
     }
-    nextcloud = {
-      name       = "nextcloud"
-      client_id  = "7aHYlJpLSMu3896z8lt2vd6KawWRPESG8R44sttZ"
-      redirects  = [{ url = "https://nextcloud.makstra.nl/apps/user_oidc/code" }]
-      login_flow = true
-      sub_mode   = "user_username"
-      scopes     = ["profile", "email"]
-    }
     # One provider for the web, desktop, Android and iOS clients: OpenCloud accepts a single issuer,
     # and Authentik gives every provider its own. WebFinger hands this client ID to every client.
     opencloud = {
