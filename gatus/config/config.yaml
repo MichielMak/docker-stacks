@@ -30,18 +30,6 @@ alerting:
 
 endpoints:
   # --- Local ---
-  - name: Nextcloud
-    group: Local
-    url: "https://nextcloud.${DOMAIN}/status.php"
-    interval: 60s
-    conditions:
-      - "[STATUS] == 200"
-      - "[BODY].installed == true"
-      - "[BODY].maintenance == false"
-    alerts:
-      - type: pagerduty
-        failure-threshold: 1
-
   - name: OpenCloud
     group: Local
     url: "https://cloud.${DOMAIN}/status.php"
