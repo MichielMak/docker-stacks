@@ -86,11 +86,11 @@ endpoints:
   # --- UniFi ---
   # One API key (GATUS_UNIFI_API_KEY) for both sites: UCG-Max (Michiel) and UCG Ultra Rob.
   #
-  # Michiel's network devices: the Network API through the Site Manager Cloud Connector,
-  # one URL per device (site and device UUIDs, from /v1/sites and /v1/sites/{site}/devices).
-  # A change in device order can't break these. The connector only works for consoles
-  # the key's owner owns, so Rob's site and the G4 Instant (Protect, which this key may
-  # not read) use the device list below.
+  # Michiel's devices: the Network and Protect APIs through the Site Manager Cloud
+  # Connector, one URL per device (network: site and device UUIDs, from /v1/sites and
+  # /v1/sites/{site}/devices; protect: camera id, from /v1/cameras). A change in device
+  # order can't break these. The connector only works for consoles the key's owner owns,
+  # so Rob's site uses the device list below.
   #
   # Device list (Site Manager /v1/devices): Gatus JSONPath has no filters, so each device
   # is addressed by its position: data[0].devices[<index>]. Each URL asks for one site
@@ -155,13 +155,12 @@ endpoints:
 
   - name: G4 Instant
     group: Unifi - Michiel
-    url: "https://api.ui.com/v1/devices?hostIds%5B%5D=0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493"
+    url: "https://api.ui.com/v1/connector/consoles/0CEA1439F33500000000086A75870000000008DD2122000000006710D689%3A1842817493/proxy/protect/integration/v1/cameras/699349a1001d1f03e4015c43"
     interval: 5m
     headers: *unifi-headers
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[4].id == 699349a1001d1f03e4015c43"
-      - "[BODY].data[0].devices[4].status == online"
+      - "[BODY].state == CONNECTED"
     alerts: *unifi-alerts
 
   - name: UCG Ultra
