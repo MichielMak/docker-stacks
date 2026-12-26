@@ -793,21 +793,6 @@ NPM_SUBNET=172.16.2.0/24
 """
 
 [[stack]]
-name = "retrom"
-tags = ["gitops"]
-
-[stack.config]
-server = "Local"
-linked_repo = "docker-stacks"
-run_directory = "retrom"
-environment = """
-MEDIA_DIR=[[MEDIA_DIR]]
-DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
-PUID=[[PUID]]
-PGID=[[PGID]]
-"""
-
-[[stack]]
 name = "romm"
 tags = ["gitops"]
 
