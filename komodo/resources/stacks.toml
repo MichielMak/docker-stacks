@@ -931,27 +931,6 @@ DOMAIN=[[DOMAIN]]
 """
 
 [[stack]]
-name = "tandoor"
-tags = ["gitops"]
-
-[stack.config]
-server = "Local"
-linked_repo = "docker-stacks"
-run_directory = "tandoor"
-compose_cmd_wrapper = "sops exec-env secrets.sops.env '[[COMPOSE_COMMAND]]'"
-compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
-environment = """
-DB_ENGINE=django.db.backends.postgresql
-POSTGRES_HOST=db_recipes
-POSTGRES_PORT=5432
-POSTGRES_USER=djangodba
-POSTGRES_DB=djangodb
-TZ=Europe/Amsterdam
-DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
-DOMAIN=[[DOMAIN]]
-"""
-
-[[stack]]
 name = "tdarr"
 tags = ["gitops"]
 
