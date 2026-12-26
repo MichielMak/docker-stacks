@@ -543,22 +543,6 @@ PIHOLE_IP=http://192.168.178.183
 """
 
 [[stack]]
-name = "netbootxyz"
-tags = ["gitops"]
-
-[stack.config]
-server = "Local"
-linked_repo = "docker-stacks"
-run_directory = "netbootxyz"
-environment = """
-DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
-ISO_DATA_DIR=/mnt/vol2/media/iso
-PUID=[[PUID]]
-PGID=[[PGID]]
-DOMAIN=[[DOMAIN]]
-"""
-
-[[stack]]
 name = "nextcloud"
 tags = ["gitops"]
 
