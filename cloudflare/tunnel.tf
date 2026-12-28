@@ -7,6 +7,7 @@ locals {
   public_hosts = [
     "auth",
     "overseerr",
+    "ombi",
     "books",
     "deemix",
     "plex",
