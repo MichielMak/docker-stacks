@@ -155,6 +155,22 @@ PGID=[[PGID]]
 """
 
 [[stack]]
+name = "cooktrace"
+tags = ["gitops"]
+
+[stack.config]
+server = "Local"
+poll_for_updates = true
+linked_repo = "docker-stacks"
+run_directory = "cooktrace"
+compose_cmd_wrapper = "sops exec-env secrets.sops.env '[[COMPOSE_COMMAND]]'"
+compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
+environment = """
+DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
+DOMAIN=[[DOMAIN]]
+"""
+
+[[stack]]
 name = "deemix"
 tags = ["gitops"]
 

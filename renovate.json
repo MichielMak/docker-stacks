@@ -295,6 +295,16 @@
       "versioning": "loose"
     },
     {
+      "description": "CookTrace publishes only latest and dev, no version tags: track latest by digest (must stay after the global Docker tag rules and the floating-tag swap rule)",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/traceapps/cooktrace"
+      ],
+      "allowedVersions": "/^latest$/"
+    },
+    {
       "description": "Skip digest-only updates for versioned images — version bumps already bundle the new digest",
       "matchDatasources": [
         "docker"
