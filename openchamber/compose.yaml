@@ -15,6 +15,9 @@ services:
       # OpenChamber's git library (simple-git) refuses every git command when the environment sets include.path
       - NPM_CONFIG_PREFIX=/home/node/.npm-global
       - OPENCHAMBER_HOST=0.0.0.0
+      # OpenChamber only believes X-Forwarded-Proto from loopback and these addresses. Without Traefik here,
+      # it treats https://openchamber.${DOMAIN} as plain HTTP and secret cards refuse input
+      - OPENCHAMBER_TRUSTED_PROXIES=${TRAEFIK_NPM_IP:?TRAEFIK_NPM_IP is not set}
       - OPENCHAMBER_UI_PASSWORD=${OPENCHAMBER_UI_PASSWORD}
       # Long-lived Claude Code token from `claude setup-token`. The OAuth login in
       # ~/.claude/.credentials.json rotates its refresh token, and concurrent refreshes revoke it (forced re-login)

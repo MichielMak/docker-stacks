@@ -33,3 +33,9 @@ value = "/mnt/vol2/media/prestage"
 [[variable]]
 name = "PUID"
 value = "568"
+
+# Traefik's fixed address on the npm network (172.16.2.0/24). Apps that trust
+# X-Forwarded-* only from known proxies, like OpenChamber, trust this address.
+[[variable]]
+name = "TRAEFIK_NPM_IP"
+value = "172.16.2.254"

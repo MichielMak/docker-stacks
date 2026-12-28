@@ -44,9 +44,11 @@ services:
     depends_on:
       - traefik-dockerproxy
     networks:
-      - npm
-      - traefik-internal
-      - tunnel
+      # Fixed address, so apps behind Traefik can trust its X-Forwarded-* headers by IP
+      npm:
+        ipv4_address: ${TRAEFIK_NPM_IP:?TRAEFIK_NPM_IP is not set}
+      traefik-internal:
+      tunnel:
     ports:
       - 80:80
       - 443:443
