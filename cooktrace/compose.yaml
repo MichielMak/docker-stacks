@@ -1,0 +1,56 @@
+services:
+  cooktrace:
+    # CookTrace only publishes `latest` and `dev`: Renovate tracks `latest` by digest (see renovate.json)
+    image: ghcr.io/traceapps/cooktrace:latest@sha256:44707dee0fd77d6a55a74a5ad64c62d8706284e7ad244e6a8a19505776e6414f
+    container_name: cooktrace
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1000M
+    volumes:
+      - ${DOCKER_DATA_DIR}/cooktrace/db:/data/db
+      - ${DOCKER_DATA_DIR}/cooktrace/uploads:/data/uploads
+    environment:
+      NODE_ENV: production
+      TZ: ${TZ}
+      DB_PATH: /data/db/cooktrace.db
+      UPLOADS_PATH: /data/uploads
+      PUBLIC_URL: https://recipes.${DOMAIN}
+      JWT_SECRET: ${JWT_SECRET}
+      BACKUP_SCHEDULE: daily
+      BACKUP_RETENTION: 7
+      # Single sign-on through Authentik. Only the internal group gets past Authentik,
+      # so auto-register is safe. Password login is off: the Authentik button is the only way in.
+      OIDC_ISSUER: https://auth.${DOMAIN}/application/o/cooktrace/
+      OIDC_CLIENT_ID: cooktrace
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_REDIRECT_URIS: https://recipes.${DOMAIN}/api/auth/oidc/callback/1
+      OIDC_DISPLAY_NAME: Authentik
+      OIDC_SCOPE: openid profile email
+      OIDC_ADMIN_GROUP_CLAIM: groups
+      OIDC_ADMIN_GROUP_VALUE: admin
+      OIDC_AUTO_REGISTER: 1
+      OIDC_ENABLE_EMAIL_PASSWORD_LOGIN: 0
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - npm
+    labels:
+      - homepage.group=Media
+      - homepage.name=CookTrace
+      - homepage.icon=https://raw.githubusercontent.com/TraceApps/cooktrace/main/public/icons/logo-transparent.png
+      - homepage.href=https://recipes.${DOMAIN}/
+      - homepage.description=recipes, meal planner and shopping list
+      - traefik.enable=true
+      - traefik.http.routers.recipes.rule=Host(`recipes.${DOMAIN}`)
+      - traefik.http.routers.recipes.entrypoints=websecure,tunnel
+      - traefik.http.routers.recipes.tls=true
+      - traefik.http.services.recipes.loadbalancer.server.port=3003
+networks:
+  npm:
+    external: true
