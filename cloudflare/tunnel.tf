@@ -13,6 +13,7 @@ locals {
     "romm",
     "wizarr",
     "mealie",
+    "recipes",
     "audiobookshelf",
     "spotizerr",
     "arl",
