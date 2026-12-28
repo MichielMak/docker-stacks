@@ -94,12 +94,6 @@ locals {
       federate_google = true
       scopes          = ["openid", "preferred_username", "profile", "email"]
     }
-    mealie = {
-      name      = "Provider for mealie"
-      client_id = "vG8UUzLHxSAjwenhEZCFrSDffdRe1xE47sBwHS1i"
-      redirects = [{ url = "https://mealie.makstra.nl/login" }]
-      sub_mode  = "user_email"
-    }
     # One provider for the web, desktop, Android and iOS clients: OpenCloud accepts a single issuer,
     # and Authentik gives every provider its own. WebFinger hands this client ID to every client.
     opencloud = {

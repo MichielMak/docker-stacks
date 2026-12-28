@@ -509,27 +509,6 @@ DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
 """
 
 [[stack]]
-name = "mealie"
-tags = ["gitops"]
-
-[stack.config]
-server = "Local"
-poll_for_updates = true
-linked_repo = "docker-stacks"
-run_directory = "mealie"
-compose_cmd_wrapper = "sops exec-env secrets.sops.env '[[COMPOSE_COMMAND]]'"
-compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
-environment = """
-PGID=[[PGID]]
-PUID=[[PUID]]
-DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
-DOMAIN=[[DOMAIN]]
-OIDC_CLIENT_ID=vG8UUzLHxSAjwenhEZCFrSDffdRe1xE47sBwHS1i
-OIDC_CONFIGURATION_URL=https://auth.makstra.nl/application/o/mealie/.well-known/openid-configuration
-BASE_URL=https://mealie.makstra.nl
-"""
-
-[[stack]]
 name = "musicassistant"
 tags = ["gitops"]
 
