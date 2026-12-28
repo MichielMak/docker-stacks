@@ -17,6 +17,15 @@ services:
       - traefik.http.routers.overseerr.entrypoints=websecure,tunnel
       - traefik.http.routers.overseerr.tls=true
       - traefik.http.services.overseerr.loadbalancer.server.port=5055
+      # Old Ombi address. Ombi paths don't exist in Overseerr, so send everything to the root.
+      - traefik.http.routers.ombi-redirect.rule=Host(`ombi.${DOMAIN}`)
+      - traefik.http.routers.ombi-redirect.entrypoints=websecure,tunnel
+      - traefik.http.routers.ombi-redirect.tls=true
+      - traefik.http.routers.ombi-redirect.service=overseerr
+      - traefik.http.routers.ombi-redirect.middlewares=ombi-redirect
+      - traefik.http.middlewares.ombi-redirect.redirectregex.regex=.*
+      - traefik.http.middlewares.ombi-redirect.redirectregex.replacement=https://overseerr.${DOMAIN}/
+      - traefik.http.middlewares.ombi-redirect.redirectregex.permanent=true
       - homepage.group=Media
       - homepage.name=Overseerr
       - homepage.icon=overseerr.png
