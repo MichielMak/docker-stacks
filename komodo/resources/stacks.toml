@@ -555,6 +555,7 @@ compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
 environment = """
 DOMAIN=[[DOMAIN]]
 DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
+TRAEFIK_NPM_IP=[[TRAEFIK_NPM_IP]]
 """
 
 [[stack]]
@@ -1003,6 +1004,7 @@ registry_account = "makstra"
 environment = """
 DOMAIN=[[DOMAIN]]
 TRAEFIK_HOST=traefik.makstra.nl
+TRAEFIK_NPM_IP=[[TRAEFIK_NPM_IP]]
 DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
 HASS_IP=192.168.178.3
 UNIFI_IP=192.168.178.1
