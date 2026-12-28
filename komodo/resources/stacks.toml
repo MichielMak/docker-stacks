@@ -732,24 +732,6 @@ DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
 """
 
 [[stack]]
-name = "qm-companion"
-tags = ["gitops"]
-
-[stack.config]
-server = "Local"
-linked_repo = "docker-stacks"
-run_directory = "qm-companion"
-compose_cmd_wrapper = "sops exec-env secrets.sops.env '[[COMPOSE_COMMAND]]'"
-compose_cmd_wrapper_include = ["up", "pull", "build", "run"]
-environment = """
-DOMAIN=[[DOMAIN]]
-QM_HOST=192.168.178.4
-QM_MOBILE_BIND_IP=192.168.178.4
-QM_ADVERTISED_ORIGIN=https://192.168.178.4:8788
-TZ=Europe/Amsterdam
-"""
-
-[[stack]]
 name = "radarr"
 tags = ["gitops"]
 
