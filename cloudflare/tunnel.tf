@@ -12,6 +12,7 @@ locals {
     "plex",
     "romm",
     "wizarr",
+    "mealie",
     "recipes",
     "audiobookshelf",
     "spotizerr",

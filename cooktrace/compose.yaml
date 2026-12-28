@@ -53,6 +53,15 @@ services:
       - traefik.http.routers.recipes.entrypoints=websecure,tunnel
       - traefik.http.routers.recipes.tls=true
       - traefik.http.services.recipes.loadbalancer.server.port=3003
+      # Old Mealie address. Mealie paths don't exist in CookTrace, so send everything to the root.
+      - traefik.http.routers.mealie-redirect.rule=Host(`mealie.${DOMAIN}`)
+      - traefik.http.routers.mealie-redirect.entrypoints=websecure,tunnel
+      - traefik.http.routers.mealie-redirect.tls=true
+      - traefik.http.routers.mealie-redirect.service=recipes
+      - traefik.http.routers.mealie-redirect.middlewares=mealie-redirect
+      - traefik.http.middlewares.mealie-redirect.redirectregex.regex=.*
+      - traefik.http.middlewares.mealie-redirect.redirectregex.replacement=https://recipes.${DOMAIN}/
+      - traefik.http.middlewares.mealie-redirect.redirectregex.permanent=true
 networks:
   npm:
     external: true
