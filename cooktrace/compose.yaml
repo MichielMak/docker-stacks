@@ -32,8 +32,10 @@ services:
       OIDC_ADMIN_GROUP_VALUE: admin
       OIDC_AUTO_REGISTER: 1
       OIDC_ENABLE_EMAIL_PASSWORD_LOGIN: 0
+    # /api/health returns 503 until the first account exists, and Traefik drops unhealthy containers.
+    # /api/auth/status answers before setup too.
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/api/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/api/auth/status"]
       interval: 30s
       timeout: 5s
       retries: 3
