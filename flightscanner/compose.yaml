@@ -3,7 +3,7 @@
 # Without both keys the app runs in demo mode with fake prices.
 services:
   flightscanner:
-    image: ghcr.io/michielmak/flightscanner:0.3.15@sha256:f41fb45b9895a4ef7b1524a3ab2849187f825f33b3344a3df7f53541d7edda55
+    image: ghcr.io/michielmak/flightscanner:0.3.16@sha256:4243f815c9cd16a9978250013270706ddee58afa58a765ef686ea3684e17f602
     container_name: flightscanner
     restart: unless-stopped
     user: ${PUID}:${PGID}
