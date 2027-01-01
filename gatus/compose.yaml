@@ -11,6 +11,8 @@ services:
       - GATUS_OIDC_CLIENT_SECRET=${GATUS_OIDC_CLIENT_SECRET}
       - GATUS_PAGERDUTY_INTEGRATION_KEY=${GATUS_PAGERDUTY_INTEGRATION_KEY}
       - GATUS_UNIFI_API_KEY=${GATUS_UNIFI_API_KEY}
+      # Bearer token for the external endpoints, pushed by the Komodo Action "Gatus UniFi Rob"
+      - GATUS_PUSH_TOKEN=${GATUS_PUSH_TOKEN}
     volumes:
       # A directory, not the single file: git replaces config.yaml on pull, and a file bind mount would keep the old one.
       - ./config:/config:ro
