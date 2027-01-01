@@ -169,8 +169,8 @@ endpoints:
     headers: *unifi-headers
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[5].id == 6C63F8778A8B"
-      - "[BODY].data[0].devices[5].status == online"
+      - "[BODY].data[0].devices[0].id == 6C63F8778A8B"
+      - "[BODY].data[0].devices[0].status == online"
     # A reboot of Rob's console (firmware update) takes the whole site down for about
     # 20 minutes. 7 checks at 5m: pages after 30 to 35 minutes down.
     alerts: &unifi-rob-alerts
@@ -184,8 +184,8 @@ endpoints:
     headers: *unifi-headers
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[0].id == 1C0B8B562301"
-      - "[BODY].data[0].devices[0].status == online"
+      - "[BODY].data[0].devices[1].id == 1C0B8B562301"
+      - "[BODY].data[0].devices[1].status == online"
     alerts: *unifi-rob-alerts
 
   - name: USW-Lite-8-PoE
@@ -195,8 +195,8 @@ endpoints:
     headers: *unifi-headers
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[3].id == 58D61F303FFA"
-      - "[BODY].data[0].devices[3].status == online"
+      - "[BODY].data[0].devices[2].id == 58D61F303FFA"
+      - "[BODY].data[0].devices[2].status == online"
     alerts: *unifi-rob-alerts
 
   - name: U7 Lite Voorkant
@@ -206,8 +206,8 @@ endpoints:
     headers: *unifi-headers
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[2].id == 1C0B8B5627AB"
-      - "[BODY].data[0].devices[2].status == online"
+      - "[BODY].data[0].devices[3].id == 1C0B8B5627AB"
+      - "[BODY].data[0].devices[3].status == online"
     alerts: *unifi-rob-alerts
 
   - name: U7 Outdoor
@@ -228,6 +228,6 @@ endpoints:
     headers: *unifi-headers
     conditions:
       - "[STATUS] == 200"
-      - "[BODY].data[0].devices[1].id == 1C0B8B56239D"
-      - "[BODY].data[0].devices[1].status == online"
+      - "[BODY].data[0].devices[5].id == 1C0B8B56239D"
+      - "[BODY].data[0].devices[5].status == online"
     alerts: *unifi-rob-alerts
