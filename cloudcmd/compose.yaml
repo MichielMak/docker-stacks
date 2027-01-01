@@ -5,7 +5,7 @@ services:
       - ${MEDIA_DIR}:/media
       - ${OVERIG_DIR}:/overig
       - ${DEEMIX_DIR}:/deemix
-    image: coderaiser/cloudcmd:20.0.3@sha256:8eb49baaed675d804179c3b130d4edc538f3444148776eac88f74521bab351fb
+    image: coderaiser/cloudcmd:20.0.5@sha256:e47ec0daad5361316fde782aa01aad1fd8b63eda304f664285cf6eba481555c0
     environment:
       - CLOUDCMD_THEME=dark
     labels:
