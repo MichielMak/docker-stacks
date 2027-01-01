@@ -8,7 +8,7 @@ Mounted read-only at `/opt/claude-github-app`.
 |------|---------|
 | `token` | Signs a JWT with the App key and exchanges it for a 1-hour installation token (cached 50 min) |
 | `git-credential` | git credential helper that hands out that token |
-| `bin/gh` | Wrapper that runs the next `gh` in `PATH`, with `GH_TOKEN` set to that token where the marker is set |
+| `bin/gh` | Wrapper that runs the next `gh` in `PATH`, with `GH_TOKEN` set to that token where the marker is set, and turns on auto-merge for the App's PRs (see "Auto-merge") |
 | `bin/git-push-verified` | Pushes the current branch through the GitHub API, so the commits are Verified |
 | `bin/git` | Wrapper that sends `git push` to `git-push-verified` where the marker is set; everything else goes straight to `/usr/bin/git` |
 | `gitconfig` | Bot author identity, no commit signing, SSH GitHub remotes rewritten to HTTPS, and the `claude-github-app.enabled` marker |
@@ -37,6 +37,22 @@ Here the bot is limited to the App's repos; other repos use your own identity.
   `~/.gitconfig` with your name, email and `helper = !gh auth git-credential`, and `gh auth login`.
 - `bin/git` and `bin/gh` check `claude-github-app.enabled`, which only `gitconfig` sets. So
   `git push` is a plain push and `gh` uses your login outside the App's repos.
+
+## Auto-merge
+
+Where the marker is set, `bin/gh` turns on auto-merge after `gh pr create` (unless the new PR is
+a draft) and after `gh pr ready`. GitHub then merges the PR once its required reviews and checks
+pass. It uses the first merge method the repo allows: squash, then merge commit, then rebase.
+
+- It calls the GraphQL `enablePullRequestAutoMerge` mutation, not `gh pr merge --auto`: that
+  merges on the spot when the PR is already mergeable, for example in a repo without required
+  checks or reviews. The mutation fails instead, and the PR stays open.
+- The repo needs "Allow auto-merge" in its settings, and branch protection or a ruleset on the
+  base branch. Without those, the wrapper prints a warning and leaves the PR as it is.
+- Auto-merge doesn't replace review: in a repo that requires an approval, it waits for it.
+- `CLAUDE_GITHUB_APP_AUTOMERGE=0 gh pr create ...` skips it. `gh pr merge --disable-auto` turns
+  it off again.
+- Only PRs opened or marked ready through `gh` get it, not ones made through the API directly.
 
 ## Verified commits
 

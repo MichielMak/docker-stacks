@@ -1,14 +1,70 @@
 #!/bin/sh
 # Runs the real gh (the next gh in PATH after this wrapper): as the GitHub App where the bot config
 # is active (claude-github-app.enabled, see ../gitconfig), otherwise with the user's own gh login.
+# As the App, `gh pr create` (unless the PR is a draft) and `gh pr ready` also turn on auto-merge.
+# CLAUDE_GITHUB_APP_AUTOMERGE=0 skips that.
 self=$(cd "$(dirname "$0")" && pwd -P)
-if [ "$(/usr/bin/git config --bool claude-github-app.enabled 2>/dev/null)" = true ]; then
-  GH_TOKEN=$("$self/../token") || exit 1
-  export GH_TOKEN
-fi
+real=
 IFS=:
 for d in $PATH; do
-  [ -n "$d" ] && [ -x "$d/gh" ] && [ "$(cd "$d" 2>/dev/null && pwd -P)" != "$self" ] && exec "$d/gh" "$@"
+  if [ -n "$d" ] && [ -x "$d/gh" ] && [ "$(cd "$d" 2>/dev/null && pwd -P)" != "$self" ]; then
+    real="$d/gh"
+    break
+  fi
 done
-echo "claude-github-app: no gh found in PATH" >&2
-exit 127
+unset IFS
+[ -n "$real" ] || { echo "claude-github-app: no gh found in PATH" >&2; exit 127; }
+
+[ "$(/usr/bin/git config --bool claude-github-app.enabled 2>/dev/null)" = true ] || exec "$real" "$@"
+GH_TOKEN=$("$self/../token") || exit 1
+export GH_TOKEN
+
+# Turns on auto-merge for a PR ($1: URL, number or branch; further args go to `gh pr view`, e.g. -R).
+# Calls enablePullRequestAutoMerge directly instead of `gh pr merge --auto`: that merges right away
+# when the PR is already mergeable (no required checks), and auto-merge must never skip a review.
+# Only warns on failure: the PR itself was created fine.
+automerge() {
+  pr=$("$real" pr view "$@" --json id,isDraft,url \
+    --jq 'if .isDraft then "draft" else .id + " " + .url end') || return 0
+  [ "$pr" = draft ] && return 0
+  id=${pr%% *} url=${pr#* }
+  repo=$(echo "$url" | sed -n 's|^https://github.com/\([^/]*/[^/]*\)/pull/.*|\1|p')
+  # First merge method the repo allows, and whether it allows auto-merge at all
+  method=$("$real" api "repos/$repo" --jq 'if .allow_auto_merge | not then "off"
+    elif .allow_squash_merge then "SQUASH" elif .allow_merge_commit then "MERGE" else "REBASE" end') || return 0
+  if [ "$method" = off ]; then
+    echo "claude-github-app: auto-merge is off in $repo, not enabled for $url" >&2
+    return 0
+  fi
+  if "$real" api graphql -f id="$id" -f method="$method" -f query='
+      mutation($id: ID!, $method: PullRequestMergeMethod!) {
+        enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: $method}) { clientMutationId }
+      }' >/dev/null; then
+    echo "claude-github-app: auto-merge ($method) enabled for $url" >&2
+  else
+    echo "claude-github-app: could not enable auto-merge for $url" >&2
+  fi
+}
+
+if [ "$1" = pr ] && [ "${CLAUDE_GITHUB_APP_AUTOMERGE:-1}" != 0 ]; then
+  case $2 in
+  create)
+    # gh prints the new PR's URL on stdout; keep a copy to find it
+    out=$(mktemp) || exec "$real" "$@"
+    { "$real" "$@"; echo $? >"$out.rc"; } | tee "$out"
+    rc=$(cat "$out.rc")
+    url=$(grep -o 'https://github.com/[^ ]*/pull/[0-9]*' "$out" | tail -n 1)
+    rm -f "$out" "$out.rc"
+    [ "$rc" = 0 ] && [ -n "$url" ] && automerge "$url"
+    exit "$rc"
+    ;;
+  ready)
+    "$real" "$@" || exit
+    shift 2
+    for a; do [ "$a" = --undo ] && exit 0; done
+    automerge "$@"
+    exit 0
+    ;;
+  esac
+fi
+exec "$real" "$@"
