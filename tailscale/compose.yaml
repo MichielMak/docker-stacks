@@ -7,9 +7,10 @@
 # behind it, then reaches the tailnet. pihole needs this: it forwards ts.net lookups to
 # 100.100.100.100.
 #
-# The node keeps its identity in ${DOCKER_DATA_DIR}/tailscale/state, so it needs no auth
-# key after the first login. TS_AUTH_ONCE=true only runs `tailscale up` when that state has
-# no login. On a fresh state dir, open the login URL from the container log.
+# The node keeps its identity in ${DOCKER_DATA_DIR}/tailscale/state (copied from the app's
+# /mnt/.ix-apps/app_mounts/tailscale/state), so it needs no auth key. TS_AUTH_ONCE=true only
+# runs `tailscale up` when that state has no login. On a fresh state dir, open the login URL
+# from the container log.
 #
 # On every start, containerboot applies TS_HOSTNAME, TS_ROUTES and TS_ACCEPT_DNS with
 # `tailscale set`. TS_EXTRA_ARGS only applies at that first `tailscale up`. To change one of
@@ -19,17 +20,27 @@
 services:
   tailscale:
     container_name: tailscale
-    image: tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45
-    hostname: ${TS_HOSTNAME}
+    image: ghcr.io/tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45
     network_mode: host
+    # Same capabilities as the TrueNAS app.
+    cap_drop:
+      - ALL
     cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
       - NET_ADMIN
       - NET_RAW
+      - SYS_MODULE
+    security_opt:
+      - no-new-privileges:true
     devices:
       - /dev/net/tun:/dev/net/tun
     environment:
+      TZ: Europe/Amsterdam
       TS_HOSTNAME: ${TS_HOSTNAME}
       TS_STATE_DIR: /var/lib/tailscale
+      TS_SOCKET: /var/run/tailscale/tailscaled.sock
       TS_USERSPACE: "false"
       TS_AUTH_ONCE: "true"
       TS_ACCEPT_DNS: "false"
@@ -37,4 +48,13 @@ services:
       TS_EXTRA_ARGS: ${TS_EXTRA_ARGS}
     volumes:
       - ${DOCKER_DATA_DIR}/tailscale/state:/var/lib/tailscale
+    tmpfs:
+      - /var/run/tailscale:mode=0755
+    healthcheck:
+      test: ["CMD", "tailscale", "status"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+      start_interval: 2s
     restart: unless-stopped

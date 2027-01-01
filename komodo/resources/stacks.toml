@@ -918,9 +918,9 @@ linked_repo = "docker-stacks"
 run_directory = "tailscale"
 environment = """
 DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
-TS_HOSTNAME=truenas-scale
+TS_HOSTNAME=truenas
 TS_ROUTES=
-TS_EXTRA_ARGS=
+TS_EXTRA_ARGS=--advertise-exit-node=false --reset=false --accept-routes=false
 """
 
 [[stack]]
