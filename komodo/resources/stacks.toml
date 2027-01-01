@@ -906,6 +906,23 @@ DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
 DOMAIN=[[DOMAIN]]
 """
 
+# Replaces the TrueNAS "tailscale" app. Keep TS_HOSTNAME equal to the node's current name,
+# or its MagicDNS name changes. TS_ROUTES is a comma-separated list of subnets to advertise.
+[[stack]]
+name = "tailscale"
+tags = ["gitops"]
+
+[stack.config]
+server = "Local"
+linked_repo = "docker-stacks"
+run_directory = "tailscale"
+environment = """
+DOCKER_DATA_DIR=[[DOCKER_DATA_DIR]]
+TS_HOSTNAME=truenas
+TS_ROUTES=
+TS_EXTRA_ARGS=--advertise-exit-node=false --reset=false --accept-routes=false
+"""
+
 [[stack]]
 name = "tdarr"
 tags = ["gitops"]
