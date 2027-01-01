@@ -39,3 +39,80 @@ if (!res.ok) {
 }
 console.log("Renovate run started");
 """
+
+# Checks the UniFi devices on Rob's site for Gatus. Gatus can't do this itself: the
+# Site Manager device list (/v1/devices) returns the devices in a changing order, and
+# Gatus JSONPath has no filters, so it could only pick a device by its position. This
+# Action finds each device by id and pushes the result to its Gatus external endpoint
+# (gatus/config/config.yaml, group "Unifi - Rob"). Komodo core reaches gatus on npm.
+#
+# Needs two secret Komodo Variables (Settings -> Variables, marked secret):
+# - GATUS_UNIFI_API_KEY: the same Site Manager API key as GATUS_UNIFI_API_KEY in
+#   gatus/secrets.sops.env.
+# - GATUS_PUSH_TOKEN: the same value as GATUS_PUSH_TOKEN in gatus/secrets.sops.env.
+#
+# An offline device is a normal result, not a failure of the Action. The Action only
+# fails (and alerts in Komodo) when it can't reach UniFi or Gatus. If it stops pushing,
+# Gatus's heartbeat marks the endpoints failed after 15 minutes.
+[[action]]
+name = "Gatus UniFi Rob"
+description = "Pushes the status of the UniFi devices on Rob's site to Gatus."
+tags = ["gitops"]
+
+[action.config]
+# Komodo cron has a seconds field: sec min hour day month weekday.
+schedule_format = "Cron"
+schedule = "0 */5 * * * *"
+schedule_timezone = "Europe/Amsterdam"
+failure_alert = true
+# A literal string ('''): TOML leaves the backslashes in the script alone.
+file_contents = '''
+// Rob's console (UCG Ultra). Asking for one host keeps data[] to this site.
+const HOST_ID = "6C63F8778A8B000000000920504A00000000099D673100000000683096B3:1814675808";
+const GROUP = "Unifi - Rob";
+// Gatus endpoint name -> UniFi device id. Names must match gatus/config/config.yaml.
+const DEVICES = {
+  "UCG Ultra": "6C63F8778A8B",
+  "U7 Lite Studeerkamer": "1C0B8B562301",
+  "USW-Lite-8-PoE": "58D61F303FFA",
+  "U7 Lite Voorkant": "1C0B8B5627AB",
+  "U7 Outdoor": "58D61FC8C015",
+  "U7 Lite Tuinkamer": "1C0B8B56239D",
+};
+
+// Gatus key: <group>_<name>, both lowercase with " /_,.#+&" replaced by "-".
+const sanitize = (s) => s.toLowerCase().replace(/[ /_,.#+&]/g, "-");
+const key = (name) => `${sanitize(GROUP)}_${sanitize(name)}`;
+
+const started = Date.now();
+const res = await fetch(
+  `https://api.ui.com/v1/devices?hostIds%5B%5D=${encodeURIComponent(HOST_ID)}`,
+  { headers: { "X-API-KEY": "[[GATUS_UNIFI_API_KEY]]", Accept: "application/json" } },
+);
+if (!res.ok) {
+  throw new Error(`UniFi device list failed: HTTP ${res.status} ${await res.text()}`);
+}
+const body = await res.json();
+const duration = `${Date.now() - started}ms`;
+const found = new Map(
+  (body.data ?? []).flatMap((host) => host.devices ?? []).map((d) => [d.id, d]),
+);
+
+const pushErrors = [];
+for (const [name, id] of Object.entries(DEVICES)) {
+  const device = found.get(id);
+  const success = device?.status === "online";
+  const error = device ? `status is ${device.status}` : `device ${id} not in the UniFi device list`;
+  const params = new URLSearchParams({ success: String(success), duration });
+  if (!success) params.set("error", error);
+  const push = await fetch(
+    `http://gatus:8080/api/v1/endpoints/${encodeURIComponent(key(name))}/external?${params}`,
+    { method: "POST", headers: { Authorization: "Bearer [[GATUS_PUSH_TOKEN]]" } },
+  );
+  console.log(`${name}: ${success ? "online" : error} (push HTTP ${push.status})`);
+  if (!push.ok) pushErrors.push(`${name}: HTTP ${push.status} ${await push.text()}`);
+}
+if (pushErrors.length) {
+  throw new Error(`Gatus push failed:\n${pushErrors.join("\n")}`);
+}
+'''
