@@ -1,7 +1,7 @@
 services:
   cooktrace:
     # CookTrace only publishes `latest` and `dev`: Renovate tracks `latest` by digest (see renovate.json)
-    image: ghcr.io/traceapps/cooktrace:latest@sha256:44707dee0fd77d6a55a74a5ad64c62d8706284e7ad244e6a8a19505776e6414f
+    image: ghcr.io/traceapps/cooktrace:latest@sha256:64c9c0f7970421862b7301f369bea460a63a8e84e347e8c424a4a64959055c66
     container_name: cooktrace
     restart: unless-stopped
     deploy:
